@@ -317,6 +317,25 @@
         .form-control { width: 100%; background-color: #121212; border: 1px solid #333; border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
         .btn-submit { width: 100%; background-color: #E50914; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 8px; }
 
+        .vip-action-card {
+            background-color: #121212;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 14px;
+        }
+        .vip-action-card h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .vip-action-card p {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
         .telegram-float-btn {
             position: fixed;
             bottom: 24px;
@@ -767,27 +786,79 @@
             </div>
 
             <div id="adminTabUsers" class="hidden">
-                <form onsubmit="assignVipToUser(event)">
-                    <div class="form-group"><label>Telegram Username របស់អតិថិជន</label><input type="text" id="targetTgUser" required placeholder="@username" class="form-control"></div>
-                    
-                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
-                        <div class="form-group">
-                            <label>ចំនួន (Value)</label>
-                            <input type="number" id="vipAmountValue" required value="1" min="1" class="form-control">
+                <!-- 1. ផ្ដល់ VIP ឲ្យអតិថិជនម្នាក់ -->
+                <div class="vip-action-card" style="margin-top: 0;">
+                    <h4 style="color: #38bdf8;">👤 ផ្ដល់ VIP ឲ្យអតិថិជនម្នាក់ (Single User)</h4>
+                    <p>បន្ថែមពេល VIP តាមនាទី ម៉ោង ឬថ្ងៃ ទៅឲ្យ Telegram Username ជាក់លាក់។</p>
+                    <form onsubmit="assignVipToUser(event)">
+                        <div class="form-group"><label>Telegram Username របស់អតិថិជន</label><input type="text" id="targetTgUser" required placeholder="@username" class="form-control"></div>
+                        
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                            <div class="form-group">
+                                <label>ចំនួន (Value)</label>
+                                <input type="number" id="vipAmountValue" required value="1" min="1" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>ឯកតា (Unit)</label>
+                                <select id="vipTimeUnit" class="form-control">
+                                    <option value="minutes">នាទី (Minutes)</option>
+                                    <option value="hours">ម៉ោង (Hours)</option>
+                                    <option value="days" selected>ថ្ងៃ (Days)</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>ឯកតា (Unit)</label>
-                            <select id="vipTimeUnit" class="form-control">
-                                <option value="minutes">នាទី (Minutes)</option>
-                                <option value="hours">ម៉ោង (Hours)</option>
-                                <option value="days" selected>ថ្ងៃ (Days)</option>
-                            </select>
-                        </div>
-                    </div>
 
-                    <button type="submit" class="btn-submit" style="background-color: #229ED9;">✅ ផ្ដល់សិទ្ធិ VIP តាមចំនួនកំណត់</button>
-                </form>
-                <div id="vipUserList" style="margin-top: 14px; display: flex; flex-direction: column; gap: 6px;"></div>
+                        <button type="submit" class="btn-submit" style="background-color: #229ED9;">✅ ផ្ដល់សិទ្ធិ VIP តាមចំនួនកំណត់</button>
+                    </form>
+                </div>
+
+                <!-- 2. បន្ថែមពេល VIP ឲ្យតែសមាជិក VIP ដែលកំពុងមានស្រាប់ (សងថ្ងៃ VIP) -->
+                <div class="vip-action-card" style="border-color: rgba(250, 204, 21, 0.5);">
+                    <h4 style="color: #facc15;">👑 បន្ថែមពេល VIP ឲ្យតែសមាជិក VIP ដែលមានស្រាប់ (Existing VIP Only)</h4>
+                    <p>បន្ថែមនាទី ម៉ោង ឬថ្ងៃ ទៅលើថ្ងៃ/ម៉ោង/នាទីដែលនៅសល់របស់ <strong>តែសមាជិក VIP ដែលកំពុងមាន VIP ស្រាប់</strong> ដើម្បីសងថ្ងៃដែលខាតបង់។ សមាជិកធម្មតា <strong>មិនត្រូវបានបន្ថែមទេ</strong>។</p>
+                    <form onsubmit="addTimeToExistingVipUsers(event)">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                            <div class="form-group">
+                                <label>ចំនួនបន្ថែម (Value)</label>
+                                <input type="number" id="existingVipAmountValue" required value="1" min="1" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>ឯកតា (Unit)</label>
+                                <select id="existingVipTimeUnit" class="form-control">
+                                    <option value="minutes">នាទី (Minutes)</option>
+                                    <option value="hours">ម៉ោង (Hours)</option>
+                                    <option value="days" selected>ថ្ងៃ (Days)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background-color: #eab308; color: #000;">👑 បន្ថែមពេលឲ្យតែសមាជិក VIP</button>
+                    </form>
+                </div>
+
+                <!-- 3. ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ -->
+                <div class="vip-action-card" style="border-color: rgba(34, 197, 94, 0.5);">
+                    <h4 style="color: #22c55e;">🌐 ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ (All Users)</h4>
+                    <p>ផ្ដល់សិទ្ធិ VIP (តាមនាទី ម៉ោង ឬថ្ងៃ) ទៅឲ្យ <strong>អ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ</strong> (រួមទាំងសមាជិកធម្មតាផង ដើម្បីឲ្យមាន VIP ទាំងអស់គ្នា)។</p>
+                    <form onsubmit="grantVipToAllUsers(event)">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                            <div class="form-group">
+                                <label>ចំនួន (Value)</label>
+                                <input type="number" id="allUsersVipAmountValue" required value="1" min="1" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>ឯកតា (Unit)</label>
+                                <select id="allUsersVipTimeUnit" class="form-control">
+                                    <option value="minutes">នាទី (Minutes)</option>
+                                    <option value="hours">ម៉ោង (Hours)</option>
+                                    <option value="days" selected>ថ្ងៃ (Days)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background-color: #16a34a; color: #fff;">🌐 ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់</button>
+                    </form>
+                </div>
+
+                <div id="vipUserList" style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px;"></div>
             </div>
         </div>
     </div>
@@ -870,6 +941,17 @@
         const expiredVipChatId = "-1004387202073";
 
         window.siteMaintenanceStatus = { isClosed: false, reason: "" };
+
+        function convertDurationToMsAndLabel(amount, unit) {
+            const safeAmount = Math.max(1, parseInt(amount, 10) || 1);
+            if (unit === 'minutes') {
+                return { durationMs: safeAmount * 60 * 1000, label: `${safeAmount} នាទី` };
+            }
+            if (unit === 'hours') {
+                return { durationMs: safeAmount * 60 * 60 * 1000, label: `${safeAmount} ម៉ោង` };
+            }
+            return { durationMs: safeAmount * 24 * 60 * 60 * 1000, label: `${safeAmount} ថ្ងៃ` };
+        }
 
         function createClickRipple(e) {
             let clientX, clientY;
@@ -1156,6 +1238,7 @@
                         renderAdminMemberList();
                         renderAdminWatchHistoryList();
                         renderVipRankingsList();
+                        renderVipUserList();
                         updateStatsUI();
                     }
                     if(!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
@@ -1326,10 +1409,10 @@
                     const cleanUserKey = username.replace(/[^a-zA-Z0-9_]/g, '');
                     let expiry = 0;
                     if (window.dbUsersList && window.dbUsersList[cleanUserKey] && window.dbUsersList[cleanUserKey].vipExpiry) {
-                        expiry = window.dbUsersList[cleanUserKey].vipExpiry;
+                        expiry = Number(window.dbUsersList[cleanUserKey].vipExpiry);
                     } else {
                         const vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
-                        expiry = vipUsers[username] || 0;
+                        expiry = Number(vipUsers[username] || 0);
                     }
                     if (expiry > Date.now()) {
                         vipCountdownText = formatTimeRemaining(expiry);
@@ -1389,13 +1472,13 @@
             
             if (window.dbUsersList && window.dbUsersList[cleanUserKey]) {
                 const userRecord = window.dbUsersList[cleanUserKey];
-                if (userRecord.vipExpiry && userRecord.vipExpiry > Date.now()) {
+                if (userRecord.vipExpiry && Number(userRecord.vipExpiry) > Date.now()) {
                     return true;
                 }
             }
 
             let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
-            const expiry = vipUsers[username];
+            const expiry = Number(vipUsers[username] || 0);
             if (expiry && expiry > Date.now()) return true;
 
             return false;
@@ -1457,13 +1540,14 @@
 
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && u.vipExpiry > now) {
+                    if (u.vipExpiry && Number(u.vipExpiry) > now) {
+                        const exp = Number(u.vipExpiry);
                         vipUsersArr.push({
                             username: u.username,
                             first_name: u.first_name,
                             photo_url: u.photo_url,
-                            expiry: u.vipExpiry,
-                            diffMs: u.vipExpiry - now
+                            expiry: exp,
+                            diffMs: exp - now
                         });
                     }
                 });
@@ -1512,6 +1596,7 @@
             renderAdminWatchHistoryList();
             renderAdminMemberList();
             renderVipRankingsList();
+            renderVipUserList();
             updateStatsUI();
             applyMaintenanceModeUI();
         }
@@ -1664,13 +1749,14 @@
 
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && u.vipExpiry > now) {
+                    if (u.vipExpiry && Number(u.vipExpiry) > now) {
+                        const exp = Number(u.vipExpiry);
                         vipUsersArr.push({
                             username: u.username,
                             first_name: u.first_name,
                             photo_url: u.photo_url,
-                            expiry: u.vipExpiry,
-                            diffMs: u.vipExpiry - now
+                            expiry: exp,
+                            diffMs: exp - now
                         });
                     }
                 });
@@ -1727,7 +1813,7 @@
             }
 
             if(countBadge) {
-                const totalVipCount = usersArr.filter(u => u.vipExpiry && u.vipExpiry > Date.now()).length;
+                const totalVipCount = usersArr.filter(u => u.vipExpiry && Number(u.vipExpiry) > Date.now()).length;
                 countBadge.innerText = `សរុប: ${usersArr.length}នាក់ | VIP: ${totalVipCount}នាក់`;
             }
 
@@ -1739,7 +1825,7 @@
             const vipBadgeImgUrl = "https://cdn.phototourl.com/member/2026-11-01-e61463f0-b32c-4bac-a34a-141510e20296.png";
 
             container.innerHTML = usersArr.map(u => {
-                const expiry = u.vipExpiry || 0;
+                const expiry = Number(u.vipExpiry || 0);
                 const isVip = expiry > Date.now();
                 const isDeveloper = u.username.toLowerCase().trim() === superAdminTelegram;
                 let timeStr = "";
@@ -1833,22 +1919,14 @@
 
         window.assignVipToUser = async function(e) {
             e.preventDefault();
+            if (!isUserAdmin()) return;
+
             let tgUser = document.getElementById('targetTgUser').value.toLowerCase().trim();
             if(!tgUser.startsWith('@')) tgUser = '@' + tgUser;
             
-            const amount = parseInt(document.getElementById('vipAmountValue').value) || 1;
+            const amount = document.getElementById('vipAmountValue').value;
             const unit = document.getElementById('vipTimeUnit').value;
-
-            let durationMs = amount * 24 * 60 * 60 * 1000;
-            let unitLabel = `${amount} ថ្ងៃ`;
-
-            if (unit === 'minutes') {
-                durationMs = amount * 60 * 1000;
-                unitLabel = `${amount} នាទី`;
-            } else if (unit === 'hours') {
-                durationMs = amount * 60 * 60 * 1000;
-                unitLabel = `${amount} ម៉ោង`;
-            }
+            const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
 
             const cleanUserKey = tgUser.replace(/[^a-zA-Z0-9_]/g, '');
             const now = Date.now();
@@ -1882,6 +1960,109 @@
             }
         }
 
+        // មុខងារទី ១៖ បន្ថែមពេល VIP ទៅឲ្យតែសមាជិក VIP ដែលកំពុងមាន VIP ស្រាប់ (សងថ្ងៃ VIP)
+        window.addTimeToExistingVipUsers = async function(e) {
+            e.preventDefault();
+            if (!isUserAdmin()) return;
+
+            const amount = document.getElementById('existingVipAmountValue').value;
+            const unit = document.getElementById('existingVipTimeUnit').value;
+            const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
+
+            const now = Date.now();
+            const entries = Object.entries(window.dbUsersList || {});
+            const activeVipEntries = entries.filter(([_, u]) => u && Number(u.vipExpiry) > now);
+
+            if (activeVipEntries.length === 0) {
+                alert("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពសម្រាប់បន្ថែមពេលទេ!");
+                return;
+            }
+
+            if (!confirm(`តើអ្នកពិតជាចង់បន្ថែមពេល VIP ចំនួន ${unitLabel} ទៅឲ្យតែសមាជិក VIP ដែលកំពុងមានស្រាប់ចំនួន ${activeVipEntries.length} នាក់មែនទេ? (សមាជិកធម្មតានឹងមិនត្រូវបានបន្ថែមទេ)`)) {
+                return;
+            }
+
+            try {
+                const updates = {};
+                let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
+
+                for (const [userKey, u] of activeVipEntries) {
+                    const currentExpiry = Number(u.vipExpiry);
+                    const newExpiry = currentExpiry + durationMs;
+                    updates[`users/${userKey}/vipExpiry`] = newExpiry;
+                    updates[`users/${userKey}/notifiedExpired`] = false;
+                    if (u.username) {
+                        localVipUsers[u.username.toLowerCase().trim()] = newExpiry;
+                    }
+                }
+
+                await update(ref(db), updates);
+                localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
+
+                const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
+                await sendVipTelegramAlert(`👑 **បន្ថែមពេលសងជូនសមាជិក VIP!**\n\n⏳ រយៈពេលបន្ថែម: ${unitLabel}\n👥 ចំនួនសមាជិក VIP ដែលទទួលបាន: ${activeVipEntries.length} នាក់ (តែអ្នកមាន VIP ស្រាប់ប៉ុណ្ណោះ)\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+
+                renderVipUserList();
+                renderAdminMemberList();
+                renderVipRankingsList();
+                renderTelegramLoginWidget();
+                alert(`បានបន្ថែមពេល VIP ចំនួន ${unitLabel} ជូនសមាជិក VIP ចំនួន ${activeVipEntries.length} នាក់ជោគជ័យ!`);
+            } catch (err) {
+                alert("កំហុស៖ " + err.message);
+            }
+        }
+
+        // មុខងារទី ២៖ ផ្ដល់ VIP (នាទី / ម៉ោង / ថ្ងៃ) ទៅឲ្យអ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ
+        window.grantVipToAllUsers = async function(e) {
+            e.preventDefault();
+            if (!isUserAdmin()) return;
+
+            const amount = document.getElementById('allUsersVipAmountValue').value;
+            const unit = document.getElementById('allUsersVipTimeUnit').value;
+            const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
+
+            const now = Date.now();
+            const entries = Object.entries(window.dbUsersList || {});
+
+            if (entries.length === 0) {
+                alert("មិនទាន់មានអ្នកប្រើប្រាស់ក្នុង Database ឡើយ!");
+                return;
+            }
+
+            if (!confirm(`តើអ្នកពិតជាចង់ផ្ដល់សិទ្ធិ VIP រយៈពេល ${unitLabel} ទៅឲ្យអ្នកប្រើប្រាស់ទាំងអស់ចំនួន ${entries.length} នាក់ក្នុងវេបសាយមែនទេ?`)) {
+                return;
+            }
+
+            try {
+                const updates = {};
+                let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
+
+                for (const [userKey, u] of entries) {
+                    const currentExpiry = u && Number(u.vipExpiry) > now ? Number(u.vipExpiry) : now;
+                    const newExpiry = currentExpiry + durationMs;
+                    updates[`users/${userKey}/vipExpiry`] = newExpiry;
+                    updates[`users/${userKey}/notifiedExpired`] = false;
+                    if (u && u.username) {
+                        localVipUsers[u.username.toLowerCase().trim()] = newExpiry;
+                    }
+                }
+
+                await update(ref(db), updates);
+                localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
+
+                const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
+                await sendVipTelegramAlert(`🌐 **ផ្ដល់សិទ្ធិ VIP ជូនអ្នកប្រើប្រាស់ទាំងអស់!**\n\n⏳ រយៈពេល: ${unitLabel}\n👥 ចំនួនអ្នកប្រើប្រាស់សរុប: ${entries.length} នាក់\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+
+                renderVipUserList();
+                renderAdminMemberList();
+                renderVipRankingsList();
+                renderTelegramLoginWidget();
+                alert(`បានផ្ដល់សិទ្ធិ VIP រយៈពេល ${unitLabel} ជូនអ្នកប្រើប្រាស់ទាំងអស់ចំនួន ${entries.length} នាក់ជោគជ័យ!`);
+            } catch (err) {
+                alert("កំហុស៖ " + err.message);
+            }
+        }
+
         function renderVipUserList() {
             const list = document.getElementById('vipUserList');
             if(!list) return;
@@ -1889,8 +2070,8 @@
             let vipUsersArr = [];
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && u.vipExpiry > Date.now()) {
-                        vipUsersArr.push({ username: u.username, expiry: u.vipExpiry });
+                    if (u.vipExpiry && Number(u.vipExpiry) > Date.now()) {
+                        vipUsersArr.push({ username: u.username, expiry: Number(u.vipExpiry) });
                     }
                 });
             }
@@ -2111,11 +2292,9 @@
             if (window.shuffledBottom70Order && window.shuffledBottom70Order.length > 0) {
                 const refreshTime = window.shuffledBottom70Timestamp || 0;
                 
-                // រឿងថ្មីៗដែលទើបបង្ហោះក្រោយពេលចុច Refresh 70%
                 let newlyAddedSeries = normalSeries.filter(s => s.createdAt > refreshTime);
                 newlyAddedSeries.sort((a, b) => b.createdAt - a.createdAt);
 
-                // រឿងចាស់ៗដែលមានមុនពេលចុច Refresh 70%
                 let existingSeries = normalSeries.filter(s => s.createdAt <= refreshTime);
                 existingSeries.sort((a, b) => {
                     let indexA = window.shuffledBottom70Order.indexOf(a.series);
