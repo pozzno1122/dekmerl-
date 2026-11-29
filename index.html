@@ -735,6 +735,47 @@
             background: #000 !important;
         }
 
+        /* Fallback Fullscreen ផ្ដេកសម្រាប់ទូរស័ព្ទ/WebView ដែលមិនគាំទ្រ Fullscreen API */
+        .series-player-container.pseudo-fullscreen {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            width: 100vh !important;
+            height: 100vw !important;
+            max-width: none !important;
+            aspect-ratio: auto !important;
+            transform: translate(-50%, -50%) rotate(90deg) !important;
+            z-index: 99999 !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+        }
+
+        .skip-feedback-badge {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.72);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 7;
+        }
+
+        .skip-feedback-badge.left { left: 14%; }
+        .skip-feedback-badge.right { right: 14%; }
+        .skip-feedback-badge.show { opacity: 1; }
+
+        .vc-skip-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-left: 2px;
+        }
+
         .video-touch-shield {
             position: absolute;
             inset: 0;
@@ -1438,9 +1479,11 @@
                     </video>
                     <!-- ស្រទាប់ការពារការចុចសង្កត់លើវីដេអូ -->
                     <div id="videoTouchShield" class="video-touch-shield hidden" oncontextmenu="return false;">
+                        <div id="skipFeedbackLeft" class="skip-feedback-badge left">« 10s</div>
                         <div id="centerPlayBtn" class="center-play-btn">
                             <i class="fa-solid fa-play"></i>
                         </div>
+                        <div id="skipFeedbackRight" class="skip-feedback-badge right">10s »</div>
                     </div>
                     <!-- ប៊ូតុងបញ្ជាវីដេអូផ្ទាល់ខ្លួន (គ្មានប៊ូតុងទាញយក) -->
                     <div id="customVideoControls" class="custom-video-controls hidden" oncontextmenu="return false;">
@@ -1451,13 +1494,19 @@
                                 <button type="button" id="vcPlayPauseBtn" class="vc-btn" title="លេង/ផ្អាក">
                                     <i class="fa-solid fa-play"></i>
                                 </button>
+                                <button type="button" id="vcRewindBtn" class="vc-btn" title="ថយក្រោយ 10 វិនាទី">
+                                    <i class="fa-solid fa-rotate-left"></i><span class="vc-skip-label">10</span>
+                                </button>
+                                <button type="button" id="vcForwardBtn" class="vc-btn" title="ទៅមុខ 10 វិនាទី">
+                                    <i class="fa-solid fa-rotate-right"></i><span class="vc-skip-label">10</span>
+                                </button>
                                 <button type="button" id="vcMuteBtn" class="vc-btn" title="បិទ/បើកសំឡេង">
                                     <i class="fa-solid fa-volume-high"></i>
                                 </button>
                                 <span id="vcTimeDisplay" class="vc-time">00:00 / 00:00</span>
                             </div>
                             <div class="video-controls-right">
-                                <button type="button" id="vcFullscreenBtn" class="vc-btn" title="ពេញអេក្រង់">
+                                <button type="button" id="vcFullscreenBtn" class="vc-btn" style="padding: 6px 10px; font-size: 1.1rem;" title="ពេញអេក្រង់ / ផ្ដេក">
                                     <i class="fa-solid fa-expand"></i>
                                 </button>
                             </div>
@@ -3577,10 +3626,15 @@
             const controlsEl = document.getElementById('customVideoControls');
             const loaderEl = document.getElementById('videoBlobLoader');
             const playPauseBtn = document.getElementById('vcPlayPauseBtn');
+            const rewindBtn = document.getElementById('vcRewindBtn');
+            const forwardBtn = document.getElementById('vcForwardBtn');
             const muteBtn = document.getElementById('vcMuteBtn');
             const seekBar = document.getElementById('videoSeekBar');
             const timeDisplay = document.getElementById('vcTimeDisplay');
             const fullscreenBtn = document.getElementById('vcFullscreenBtn');
+            const skipBadgeLeft = document.getElementById('skipFeedbackLeft');
+            const skipBadgeRight = document.getElementById('skipFeedbackRight');
+            let skipBadgeTimer = null;
 
             [playerContainer, videoEl, shieldEl, controlsEl].forEach((el) => {
                 if (!el) return;
@@ -3606,10 +3660,47 @@
                 updatePlayPauseUI();
             }
 
+            function skipVideoBy(seconds) {
+                if (!videoEl || !isFinite(videoEl.duration)) return;
+                const nextTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + seconds));
+                videoEl.currentTime = nextTime;
+                const badge = seconds < 0 ? skipBadgeLeft : skipBadgeRight;
+                if (badge) {
+                    badge.classList.add('show');
+                    clearTimeout(skipBadgeTimer);
+                    skipBadgeTimer = setTimeout(() => {
+                        if (skipBadgeLeft) skipBadgeLeft.classList.remove('show');
+                        if (skipBadgeRight) skipBadgeRight.classList.remove('show');
+                    }, 550);
+                }
+                showCustomControlsTemporarily();
+            }
+
             if (shieldEl) {
+                let lastTapTime = 0;
+                let singleTapTimer = null;
                 shieldEl.addEventListener('click', (e) => {
                     e.preventDefault();
-                    togglePlayPause();
+                    const now = Date.now();
+                    const rect = shieldEl.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    if (now - lastTapTime < 280) {
+                        clearTimeout(singleTapTimer);
+                        lastTapTime = 0;
+                        // ចុច ២ ដងឆ្វេង = ថយក្រោយ 10s, ចុច ២ ដងស្ដាំ = ទៅមុខ 10s
+                        if (clickX < rect.width * 0.45) {
+                            skipVideoBy(-10);
+                        } else if (clickX > rect.width * 0.55) {
+                            skipVideoBy(10);
+                        } else {
+                            togglePlayPause();
+                        }
+                    } else {
+                        lastTapTime = now;
+                        singleTapTimer = setTimeout(() => {
+                            togglePlayPause();
+                        }, 240);
+                    }
                 });
             }
 
@@ -3617,6 +3708,20 @@
                 playPauseBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     togglePlayPause();
+                });
+            }
+
+            if (rewindBtn) {
+                rewindBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    skipVideoBy(-10);
+                });
+            }
+
+            if (forwardBtn) {
+                forwardBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    skipVideoBy(10);
                 });
             }
 
@@ -3641,15 +3746,53 @@
                 });
             }
 
+            function updateFullscreenIcon(isFs) {
+                if (!fullscreenBtn) return;
+                fullscreenBtn.innerHTML = isFs
+                    ? '<i class="fa-solid fa-compress"></i>'
+                    : '<i class="fa-solid fa-expand"></i>';
+            }
+
             if (fullscreenBtn && playerContainer) {
-                fullscreenBtn.addEventListener('click', (e) => {
+                fullscreenBtn.addEventListener('click', async (e) => {
                     e.stopPropagation();
                     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                    const isPseudoFs = playerContainer.classList.contains('pseudo-fullscreen');
+
+                    if (isPseudoFs) {
+                        playerContainer.classList.remove('pseudo-fullscreen');
+                        updateFullscreenIcon(false);
+                        showCustomControlsTemporarily();
+                        return;
+                    }
+
                     if (!fsEl) {
                         if (playerContainer.requestFullscreen) {
-                            playerContainer.requestFullscreen().catch(() => { });
+                            try {
+                                await playerContainer.requestFullscreen();
+                                if (screen.orientation && screen.orientation.lock) {
+                                    screen.orientation.lock('landscape').catch(() => { });
+                                }
+                                updateFullscreenIcon(true);
+                            } catch (_) {
+                                playerContainer.classList.add('pseudo-fullscreen');
+                                updateFullscreenIcon(true);
+                            }
                         } else if (playerContainer.webkitRequestFullscreen) {
                             playerContainer.webkitRequestFullscreen();
+                            updateFullscreenIcon(true);
+                        } else if (videoEl && typeof videoEl.webkitEnterFullscreen === 'function') {
+                            // សម្រាប់ iPhone (iOS Safari) ដែលមិនគាំទ្រ requestFullscreen លើ div
+                            try {
+                                videoEl.webkitEnterFullscreen();
+                            } catch (_) {
+                                playerContainer.classList.add('pseudo-fullscreen');
+                                updateFullscreenIcon(true);
+                            }
+                        } else {
+                            // Fallback បង្វិលផ្ដេកពេញអេក្រង់តាម CSS
+                            playerContainer.classList.add('pseudo-fullscreen');
+                            updateFullscreenIcon(true);
                         }
                     } else {
                         if (document.exitFullscreen) {
@@ -3657,8 +3800,20 @@
                         } else if (document.webkitExitFullscreen) {
                             document.webkitExitFullscreen();
                         }
+                        if (screen.orientation && screen.orientation.unlock) {
+                            try { screen.orientation.unlock(); } catch (_) { }
+                        }
+                        updateFullscreenIcon(false);
                     }
                     showCustomControlsTemporarily();
+                });
+
+                document.addEventListener('fullscreenchange', () => {
+                    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                    updateFullscreenIcon(isFs);
+                    if (!isFs && screen.orientation && screen.orientation.unlock) {
+                        try { screen.orientation.unlock(); } catch (_) { }
+                    }
                 });
             }
 
@@ -3715,6 +3870,8 @@
         })();
 
         window.closeSeriesModal = function () {
+            const playerContainer = document.getElementById('seriesPlayerContainer');
+            if (playerContainer) playerContainer.classList.remove('pseudo-fullscreen');
             document.getElementById('seriesModal').classList.add('hidden');
             document.getElementById('seriesPlayerFrame').src = "";
             cleanupProtectedVideo();
