@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="km">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,45 +8,222 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="https://i.postimg.cc/1zgrxqrp/1000061376-removebg-preview.png">
     <!-- Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kantumruy Pro', sans-serif; }
-        body { background-color: #121212; color: #ffffff; min-height: 100vh; padding-bottom: 40px; position: relative; user-select: none; overflow-x: hidden; }
-        
-        header { position: sticky; top: 0; z-index: 50; background-color: rgba(18, 18, 18, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #2a2a2a; padding: 12px 16px; }
-        .header-container { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .logo-box { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-        .logo-img { width: 38px; height: 38px; object-fit: contain; border-radius: 8px; }
-        .brand-title { font-size: 1.1rem; font-weight: 700; color: #E50914; }
-        .brand-title span { color: #ffffff; }
 
-        .banner-section { max-width: 1200px; margin: 16px auto 0; padding: 0 16px; }
-        .carousel-container { position: relative; width: 100%; height: 200px; border-radius: 16px; overflow: hidden; background-color: #000; box-shadow: 0 8px 24px rgba(0,0,0,0.5); transform: translateZ(0); }
-        @media (min-width: 768px) { .carousel-container { height: 380px; } }
-        .carousel-track { display: flex; width: 100%; height: 100%; transition: transform 0.6s ease-in-out; will-change: transform; }
-        .slide { min-width: 100%; height: 100%; background-color: #000; display: flex; align-items: center; justify-content: center; }
-        .slide img { width: 100%; height: 100%; object-fit: cover; }
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 40px;
+            position: relative;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid #2a2a2a;
+            padding: 12px 16px;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .logo-img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #E50914;
+        }
+
+        .brand-title span {
+            color: #ffffff;
+        }
+
+        .banner-section {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 16px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+            background-color: #000;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            transform: translateZ(0);
+        }
+
+        @media (min-width: 768px) {
+            .carousel-container {
+                height: 380px;
+            }
+        }
+
+        .carousel-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s ease-in-out;
+            will-change: transform;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* Category Filter Pills */
-        .category-filter { max-width: 1200px; margin: 16px auto 0; padding: 0 16px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-        .category-filter::-webkit-scrollbar { height: 4px; }
-        .category-filter::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        .cat-pill { background-color: #1e1e1e; border: 1px solid #333; color: #aaa; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-        .cat-pill.active-cat { background-color: #E50914; color: #fff; border-color: #E50914; }
+        .category-filter {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 16px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .category-filter::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .category-filter::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .cat-pill {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            color: #aaa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .cat-pill.active-cat {
+            background-color: #E50914;
+            color: #fff;
+            border-color: #E50914;
+        }
 
         /* VIP Section */
-        .vip-section { max-width: 1200px; margin: 14px auto 0; padding: 0 16px; }
-        .vip-card { background: linear-gradient(135deg, #1f1c18 0%, #121212 100%); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-        @media (min-width: 768px) { .vip-card { flex-direction: row; align-items: center; justify-content: space-between; } }
-        
-        .vip-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
-        .vip-info { display: flex; align-items: center; gap: 10px; flex: 1; }
-        .vip-crown-icon { width: 36px; height: 36px; background-color: rgba(234, 179, 8, 0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
-        .vip-text h3 { color: #facc15; font-size: 0.85rem; font-weight: 700; }
-        .vip-text p { color: #9ca3af; font-size: 0.65rem; margin-top: 2px; }
+        .vip-section {
+            max-width: 1200px;
+            margin: 14px auto 0;
+            padding: 0 16px;
+        }
+
+        .vip-card {
+            background: linear-gradient(135deg, #1f1c18 0%, #121212 100%);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        @media (min-width: 768px) {
+            .vip-card {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .vip-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .vip-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .vip-crown-icon {
+            width: 36px;
+            height: 36px;
+            background-color: rgba(234, 179, 8, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .vip-text h3 {
+            color: #facc15;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .vip-text p {
+            color: #9ca3af;
+            font-size: 0.65rem;
+            margin-top: 2px;
+        }
 
         /* Public VIP Leaderboard Button */
         .btn-vip-leaderboard {
@@ -66,28 +244,49 @@
             transition: transform 0.15s ease, background-color 0.2s;
             box-shadow: 0 2px 10px rgba(250, 204, 21, 0.15);
         }
-        .btn-vip-leaderboard:hover { background: rgba(250, 204, 21, 0.22); }
-        .btn-vip-leaderboard:active { transform: scale(0.95); }
 
-        .vip-btns-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
-        @media (min-width: 768px) { .vip-btns-grid { width: auto; min-width: 300px; } }
-        .btn-vip-item { 
-            background: linear-gradient(90deg, #d97706, #ca8a04); 
-            color: #ffffff; 
-            border: none; 
-            padding: 8px 6px; 
-            border-radius: 8px; 
-            font-size: 0.65rem; 
-            font-weight: 700; 
-            cursor: pointer; 
-            text-align: center; 
-            white-space: nowrap; 
-            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3); 
+        .btn-vip-leaderboard:hover {
+            background: rgba(250, 204, 21, 0.22);
+        }
+
+        .btn-vip-leaderboard:active {
+            transform: scale(0.95);
+        }
+
+        .vip-btns-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .vip-btns-grid {
+                width: auto;
+                min-width: 300px;
+            }
+        }
+
+        .btn-vip-item {
+            background: linear-gradient(90deg, #d97706, #ca8a04);
+            color: #ffffff;
+            border: none;
+            padding: 8px 6px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
             transition: transform 0.15s ease;
             position: relative;
             overflow: hidden;
         }
-        .btn-vip-item:active { transform: scale(0.96); }
+
+        .btn-vip-item:active {
+            transform: scale(0.96);
+        }
 
         .btn-how-to-buy {
             position: relative;
@@ -107,10 +306,13 @@
             gap: 8px;
             z-index: 1;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
             transition: transform 0.2s ease;
         }
-        .btn-how-to-buy:active { transform: scale(0.98); }
+
+        .btn-how-to-buy:active {
+            transform: scale(0.98);
+        }
 
         .btn-how-to-buy::before {
             content: '';
@@ -133,24 +335,111 @@
         }
 
         @keyframes ledGlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
-        .admin-trigger-wrap { max-width: 1200px; margin: 16px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
-        .btn-admin-panel { width: 100%; background-color: #E50914; color: #ffffff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(229, 9, 20, 0.4); }
-        
-        .btn-admin-refresh { width: 100%; background: linear-gradient(90deg, #2563eb, #1d4ed8); color: #ffffff; border: none; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4); transition: background-color 0.2s; }
-        .btn-admin-refresh:active { transform: scale(0.98); }
+        .admin-trigger-wrap {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-        .main-content { max-width: 1200px; margin: 24px auto 0; padding: 0 16px; }
-        .section-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
-        
-        .search-box-wrap { margin-bottom: 16px; position: relative; }
-        .search-input { width: 100%; background-color: #1e1e1e; border: 1px solid #333; border-radius: 12px; padding: 12px 16px 12px 42px; color: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
-        .search-input:focus { border-color: #E50914; }
-        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #888; font-size: 0.9rem; }
+        .btn-admin-panel {
+            width: 100%;
+            background-color: #E50914;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(229, 9, 20, 0.4);
+        }
+
+        .btn-admin-refresh {
+            width: 100%;
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            transition: background-color 0.2s;
+        }
+
+        .btn-admin-refresh:active {
+            transform: scale(0.98);
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 24px auto 0;
+            padding: 0 16px;
+        }
+
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box-wrap {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px 16px 12px 42px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #E50914;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 0.9rem;
+        }
 
         .search-suggestions-dropdown {
             position: absolute;
@@ -163,8 +452,9 @@
             max-height: 280px;
             overflow-y: auto;
             z-index: 40;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
         }
+
         .suggestion-item {
             display: flex;
             align-items: center;
@@ -174,45 +464,181 @@
             border-bottom: 1px solid #222;
             transition: background 0.2s;
         }
-        .suggestion-item:last-child { border-bottom: none; }
-        .suggestion-item:hover { background-color: #252525; }
-        .suggestion-thumb { width: 45px; height: 26px; object-fit: cover; border-radius: 4px; background-color: #000; }
-        .suggestion-text { font-size: 0.8rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        @media (min-width: 600px) { .video-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
-        @media (min-width: 900px) { .video-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
-        @media (min-width: 1200px) { .video-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
 
-        .video-card { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
-        .thumbnail-box { position: relative; width: 100%; aspect-ratio: 16/9; background-color: #2a2a2a; cursor: pointer; }
-        .thumbnail-box img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .badge-access { position: absolute; top: 4px; left: 4px; padding: 3px 6px; border-radius: 4px; font-size: 0.6rem; font-weight: 700; }
-        .badge-vip { background-color: #facc15; color: #000; }
-        .badge-free { background-color: #E50914; color: #fff; }
-        .badge-hot { position: absolute; top: 4px; right: 4px; background-color: #ea580c; color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 0.6rem; font-weight: 700; }
+        .suggestion-item:hover {
+            background-color: #252525;
+        }
 
-        .video-details { padding: 8px 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .series-name { font-size: 0.78rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .series-info { font-size: 0.65rem; color: #aaa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .suggestion-thumb {
+            width: 45px;
+            height: 26px;
+            object-fit: cover;
+            border-radius: 4px;
+            background-color: #000;
+        }
 
-        .admin-card-actions { display: flex; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a2a2a; }
-        .btn-card-edit, .btn-card-delete { flex: 1; padding: 4px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; border: none; cursor: pointer; }
-        .btn-card-edit { background-color: #2563eb; color: #fff; }
-        .btn-card-delete { background-color: #dc2626; color: #fff; }
+        .suggestion-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-        .series-modal-overlay { 
-            position: fixed; 
-            inset: 0; 
-            background-color: #121212; 
-            z-index: 999; 
-            display: flex; 
-            flex-direction: column; 
-            width: 100vw; 
-            height: 100vh; 
-            height: 100dvh; 
-            overflow-y: auto; 
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .video-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .video-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .video-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .video-card {
+            background-color: #1e1e1e;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .thumbnail-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #2a2a2a;
+            cursor: pointer;
+        }
+
+        .thumbnail-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge-access {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .badge-vip {
+            background-color: #facc15;
+            color: #000;
+        }
+
+        .badge-free {
+            background-color: #E50914;
+            color: #fff;
+        }
+
+        .badge-hot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background-color: #ea580c;
+            color: #fff;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .video-details {
+            padding: 8px 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .series-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .series-info {
+            font-size: 0.65rem;
+            color: #aaa;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-card-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .btn-card-edit,
+        .btn-card-delete {
+            flex: 1;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-card-edit {
+            background-color: #2563eb;
+            color: #fff;
+        }
+
+        .btn-card-delete {
+            background-color: #dc2626;
+            color: #fff;
+        }
+
+        .series-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #121212;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow-y: auto;
         }
 
         .series-modal-header {
@@ -228,8 +654,8 @@
         }
 
         .btn-back-series {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             color: #ffffff;
             width: 38px;
             height: 38px;
@@ -261,61 +687,450 @@
             }
         }
 
-        .player-and-info-section { display: flex; flex-direction: column; width: 100%; }
-        .series-player-container { width: 100%; aspect-ratio: 16/9; background-color: #000000; position: relative; border-radius: 0; }
-        @media (min-width: 1024px) {
-            .series-player-container { border-radius: 12px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.7); }
-        }
-        .series-player-container iframe { width: 100%; height: 100%; border: none; }
-
-        .series-info-box { padding: 14px 16px; border-bottom: 1px solid #2a2a2a; background-color: #161616; }
-        @media (min-width: 1024px) { .series-info-box { border-bottom: none; background: transparent; padding: 14px 0; } }
-
-        .series-episodes-area { padding: 16px; flex: 1; background-color: #121212; }
-        @media (min-width: 1024px) {
-            .series-episodes-area { background-color: #181818; border: 1px solid #2a2a2a; border-radius: 12px; max-height: calc(100vh - 100px); overflow-y: auto; }
+        .player-and-info-section {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
         }
 
-        .episode-grid-thumbnails { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-        @media (min-width: 600px) and (max-width: 1023px) { .episode-grid-thumbnails { grid-template-columns: repeat(3, 1fr); } }
-        @media (min-width: 1024px) { .episode-grid-thumbnails { grid-template-columns: 1fr; } }
-
-        .episode-thumb-card { background-color: #1e1e1e; border: 1px solid #333; border-radius: 8px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; display: flex; flex-direction: column; position: relative; }
-        @media (min-width: 1024px) { .episode-thumb-card { flex-direction: row; align-items: center; gap: 10px; padding: 6px; } }
-        .episode-thumb-card:hover { border-color: #E50914; }
-        .episode-thumb-card.active-ep { border-color: #E50914; background-color: rgba(229, 9, 20, 0.1); }
-
-        .ep-thumb-img-box { position: relative; width: 100%; aspect-ratio: 16/9; background-color: #000; }
-        @media (min-width: 1024px) { .ep-thumb-img-box { width: 110px; height: 62px; flex-shrink: 0; border-radius: 6px; overflow: hidden; } }
-        .ep-thumb-img-box img { width: 100%; height: 100%; object-fit: cover; }
-        .ep-thumb-badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.7); color: #facc15; font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
-
-        .ep-thumb-title { padding: 6px 8px; font-size: 0.75rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        @media (min-width: 1024px) { .ep-thumb-title { padding: 0; flex: 1; } }
-
-        .add-episode-card-btn { background-color: rgba(229, 9, 20, 0.08); border: 2px dashed #E50914; border-radius: 8px; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: #E50914; transition: background-color 0.2s ease; }
-        .add-episode-card-btn:hover { background-color: rgba(229, 9, 20, 0.2); }
-        .add-episode-card-btn i { font-size: 1.8rem; }
-        .add-episode-card-btn span { font-size: 0.75rem; font-weight: 700; }
-        @media (min-width: 1024px) {
-            .add-episode-card-btn { min-height: 62px; flex-direction: row; gap: 10px; }
-            .add-episode-card-btn i { font-size: 1.3rem; }
+        .series-player-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #000000;
+            position: relative;
+            border-radius: 0;
         }
 
-        .modal-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.85); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .modal-box { background-color: #1e1e1e; border: 1px solid #333; border-radius: 16px; width: 100%; max-width: 650px; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto; }
-        .btn-close-modal { position: absolute; top: 14px; right: 14px; background: none; border: none; color: #888; font-size: 1.2rem; cursor: pointer; }
-        
-        .admin-tabs { display: flex; gap: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 16px; overflow-x: auto; }
-        .admin-tabs::-webkit-scrollbar { height: 3px; }
-        .admin-tabs::-webkit-scrollbar-thumb { background: #444; }
-        .tab-btn { background: none; border: none; color: #888; font-size: 0.8rem; font-weight: 700; padding-bottom: 4px; cursor: pointer; white-space: nowrap; }
-        .tab-btn.active-tab { color: #E50914; border-bottom: 2px solid #E50914; }
+        @media (min-width: 1024px) {
+            .series-player-container {
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+            }
+        }
 
-        .form-group { margin-bottom: 12px; text-align: left; }
-        .form-group label { display: block; font-size: 0.75rem; color: #aaa; margin-bottom: 4px; }
-        .form-control { width: 100%; background-color: #121212; border: 1px solid #333; border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
-        .btn-submit { width: 100%; background-color: #E50914; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 8px; }
+        .series-player-container iframe,
+        .series-player-container video {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background-color: #000000;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* បិទការប៉ះផ្ទាល់លើ <video> ដើម្បីការពារម៉ឺនុយចុចសង្កត់ទាញយករបស់ Chrome/Safari */
+        .series-player-container video {
+            pointer-events: none !important;
+            object-fit: contain;
+        }
+
+        .series-player-container:fullscreen,
+        .series-player-container:-webkit-full-screen {
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+        }
+
+        .video-touch-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: transparent;
+            cursor: pointer;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-play-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(229, 9, 20, 0.88);
+            color: #fff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .custom-video-controls {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 6;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 18px 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: opacity 0.25s ease;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .custom-video-controls.controls-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .video-seek-bar {
+            width: 100%;
+            height: 5px;
+            accent-color: #E50914;
+            cursor: pointer;
+        }
+
+        .video-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .video-controls-left,
+        .video-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vc-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vc-time {
+            font-size: 0.72rem;
+            color: #e5e7eb;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .video-blob-loader {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            z-index: 8;
+        }
+
+        .video-blob-spinner {
+            width: 34px;
+            height: 34px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #E50914;
+            border-radius: 50%;
+            animation: spinLoader 0.8s linear infinite;
+        }
+
+        @keyframes spinLoader {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .series-info-box {
+            padding: 14px 16px;
+            border-bottom: 1px solid #2a2a2a;
+            background-color: #161616;
+        }
+
+        @media (min-width: 1024px) {
+            .series-info-box {
+                border-bottom: none;
+                background: transparent;
+                padding: 14px 0;
+            }
+        }
+
+        .series-episodes-area {
+            padding: 16px;
+            flex: 1;
+            background-color: #121212;
+        }
+
+        @media (min-width: 1024px) {
+            .series-episodes-area {
+                background-color: #181818;
+                border: 1px solid #2a2a2a;
+                border-radius: 12px;
+                max-height: calc(100vh - 100px);
+                overflow-y: auto;
+            }
+        }
+
+        .episode-grid-thumbnails {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 600px) and (max-width: 1023px) {
+            .episode-grid-thumbnails {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .episode-grid-thumbnails {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .episode-thumb-card {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        @media (min-width: 1024px) {
+            .episode-thumb-card {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+                padding: 6px;
+            }
+        }
+
+        .episode-thumb-card:hover {
+            border-color: #E50914;
+        }
+
+        .episode-thumb-card.active-ep {
+            border-color: #E50914;
+            background-color: rgba(229, 9, 20, 0.1);
+        }
+
+        .ep-thumb-img-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #000;
+        }
+
+        @media (min-width: 1024px) {
+            .ep-thumb-img-box {
+                width: 110px;
+                height: 62px;
+                flex-shrink: 0;
+                border-radius: 6px;
+                overflow: hidden;
+            }
+        }
+
+        .ep-thumb-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ep-thumb-badge {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #facc15;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .ep-thumb-title {
+            padding: 6px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (min-width: 1024px) {
+            .ep-thumb-title {
+                padding: 0;
+                flex: 1;
+            }
+        }
+
+        .add-episode-card-btn {
+            background-color: rgba(229, 9, 20, 0.08);
+            border: 2px dashed #E50914;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #E50914;
+            transition: background-color 0.2s ease;
+        }
+
+        .add-episode-card-btn:hover {
+            background-color: rgba(229, 9, 20, 0.2);
+        }
+
+        .add-episode-card-btn i {
+            font-size: 1.8rem;
+        }
+
+        .add-episode-card-btn span {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        @media (min-width: 1024px) {
+            .add-episode-card-btn {
+                min-height: 62px;
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .add-episode-card-btn i {
+                font-size: 1.3rem;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .btn-close-modal {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .admin-tabs::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .admin-tabs::-webkit-scrollbar-thumb {
+            background: #444;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding-bottom: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active-tab {
+            color: #E50914;
+            border-bottom: 2px solid #E50914;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: #121212;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #E50914;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
 
         .vip-action-card {
             background-color: #121212;
@@ -324,11 +1139,13 @@
             padding: 14px;
             margin-top: 14px;
         }
+
         .vip-action-card h4 {
             font-size: 0.85rem;
             font-weight: 700;
             margin-bottom: 4px;
         }
+
         .vip-action-card p {
             font-size: 0.7rem;
             color: #9ca3af;
@@ -354,15 +1171,42 @@
             text-decoration: none;
             transition: transform 0.2s ease;
         }
-        .telegram-float-btn:hover { transform: scale(1.08); }
 
-        .hidden { display: none !important; }
+        .telegram-float-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .hidden {
+            display: none !important;
+        }
 
         /* Stats Card UI */
-        .stats-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-        .stat-card { background: #121212; border: 1px solid #333; border-radius: 10px; padding: 12px; text-align: center; }
-        .stat-card h4 { font-size: 0.65rem; color: #888; }
-        .stat-card p { font-size: 1.2rem; font-weight: bold; color: #E50914; margin-top: 4px; }
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #121212;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 0.65rem;
+            color: #888;
+        }
+
+        .stat-card p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #E50914;
+            margin-top: 4px;
+        }
 
         /* Maintenance Screen Overlay */
         .maintenance-screen {
@@ -399,9 +1243,17 @@
         }
 
         @keyframes pulseGear {
-            0% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.1) rotate(180deg); }
-            100% { transform: scale(1) rotate(360deg); }
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(360deg);
+            }
         }
 
         /* Click Ripple Effect */
@@ -423,9 +1275,11 @@
                 opacity: 0.9;
                 transform: translate(-50%, -50%) scale(0.2);
             }
+
             50% {
                 opacity: 0.6;
             }
+
             100% {
                 width: 70px;
                 height: 70px;
@@ -435,6 +1289,7 @@
         }
     </style>
 </head>
+
 <body oncontextmenu="return false;">
 
     <!-- Maintenance Screen Overlay -->
@@ -442,10 +1297,12 @@
         <div class="maintenance-box">
             <i class="fa-solid fa-gears maintenance-icon"></i>
             <h2 style="color: #ffffff; font-size: 1.3rem; font-weight: 700;">វេបសាយកំពុងត្រូវបានសម្រួល / ជួសជុល</h2>
-            <div id="maintenanceReasonDisplay" style="background: rgba(229, 9, 20, 0.1); border: 1px dashed #E50914; color: #facc15; padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; width: 100%; word-break: break-word;">
+            <div id="maintenanceReasonDisplay"
+                style="background: rgba(229, 9, 20, 0.1); border: 1px dashed #E50914; color: #facc15; padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; width: 100%; word-break: break-word;">
                 សូមរង់ចាំបន្តិច...
             </div>
-            <p style="color: #aaa; font-size: 0.75rem;">សូមអភ័យទោសចំពោះការរំខាន។ អ្នកគ្រប់គ្រងកំពុងធ្វើបច្ចុប្បន្នភាពប្រព័ន្ធ វេបសាយនឹងដំណើការឡើងវិញក្នុងពេលឆាប់ៗនេះ!</p>
+            <p style="color: #aaa; font-size: 0.75rem;">សូមអភ័យទោសចំពោះការរំខាន។
+                អ្នកគ្រប់គ្រងកំពុងធ្វើបច្ចុប្បន្នភាពប្រព័ន្ធ វេបសាយនឹងដំណើការឡើងវិញក្នុងពេលឆាប់ៗនេះ!</p>
             <div style="font-size: 0.65rem; color: #666; margin-top: 8px;">DekMerl - ដេកមើល</div>
         </div>
     </div>
@@ -493,7 +1350,8 @@
                         <p>ជ្រើសរើសកញ្ចប់ VIP ខាងក្រោមដើម្បីបញ្ជាក់ការទិញទៅ Telegram @RIENML1</p>
                     </div>
                 </div>
-                <button onclick="openPublicVipRankModal()" class="btn-vip-leaderboard" title="មើលចំណាត់ថ្នាក់សមាជិក VIP">
+                <button onclick="openPublicVipRankModal()" class="btn-vip-leaderboard"
+                    title="មើលចំណាត់ថ្នាក់សមាជិក VIP">
                     <span style="font-size: 1.05rem;">🏆</span>
                     <span>ចំណាត់ថ្នាក់ VIP</span>
                 </button>
@@ -527,10 +1385,11 @@
                 <span>រឿងពេញនិយម</span>
             </div>
         </div>
-        
+
         <div class="search-box-wrap">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="ស្វែងរកឈ្មោះរឿង..." class="search-input" autocomplete="off">
+            <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="ស្វែងរកឈ្មោះរឿង..."
+                class="search-input" autocomplete="off">
             <div id="searchSuggestionsDropdown" class="search-suggestions-dropdown hidden"></div>
         </div>
 
@@ -544,12 +1403,15 @@
     <!-- Public VIP Leaderboard Modal -->
     <div id="publicVipRankModal" class="modal-overlay hidden">
         <div class="modal-box" style="max-width: 520px; text-align: left; border-color: rgba(250, 204, 21, 0.4);">
-            <button onclick="closePublicVipRankModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="closePublicVipRankModal()" class="btn-close-modal"><i
+                    class="fa-solid fa-xmark"></i></button>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding-right: 24px;">
                 <span style="font-size: 1.25rem;">🏆</span>
-                <h3 style="font-size: 0.9rem; color: #facc15; font-weight: 700; line-height: 1.4;">បញ្ជីសមាជិក VIP ដែលមានចំនួនថ្ងៃច្រើនជាងគេ (១ ដល់ ក្រោម)៖</h3>
+                <h3 style="font-size: 0.9rem; color: #facc15; font-weight: 700; line-height: 1.4;">បញ្ជីសមាជិក VIP
+                    ដែលមានចំនួនថ្ងៃច្រើនជាងគេ (១ ដល់ ក្រោម)៖</h3>
             </div>
-            <div id="publicVipRankingsContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 65vh; overflow-y: auto;"></div>
+            <div id="publicVipRankingsContainer"
+                style="display: flex; flex-direction: column; gap: 8px; max-height: 65vh; overflow-y: auto;"></div>
         </div>
     </div>
 
@@ -567,13 +1429,54 @@
 
         <div class="series-modal-body-wrapper">
             <div class="player-and-info-section">
-                <div class="series-player-container">
-                    <iframe id="seriesPlayerFrame" src="" allowfullscreen controlsList="nodownload" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
-                    <div id="vipLockedMessage" class="hidden" style="position: absolute; inset: 0; background-color: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10;">
+                <div class="series-player-container" id="seriesPlayerContainer" oncontextmenu="return false;">
+                    <iframe id="seriesPlayerFrame" src="" allowfullscreen controlsList="nodownload"
+                        sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+                    <video id="seriesPlayerVideo" class="hidden" playsinline controlsList="nodownload"
+                        disablePictureInPicture oncontextmenu="return false;">
+                        កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រការលេងវីដេអូទេ។
+                    </video>
+                    <!-- ស្រទាប់ការពារការចុចសង្កត់លើវីដេអូ -->
+                    <div id="videoTouchShield" class="video-touch-shield hidden" oncontextmenu="return false;">
+                        <div id="centerPlayBtn" class="center-play-btn">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                    </div>
+                    <!-- ប៊ូតុងបញ្ជាវីដេអូផ្ទាល់ខ្លួន (គ្មានប៊ូតុងទាញយក) -->
+                    <div id="customVideoControls" class="custom-video-controls hidden" oncontextmenu="return false;">
+                        <input type="range" id="videoSeekBar" class="video-seek-bar" min="0" max="100" value="0"
+                            step="0.1">
+                        <div class="video-controls-row">
+                            <div class="video-controls-left">
+                                <button type="button" id="vcPlayPauseBtn" class="vc-btn" title="លេង/ផ្អាក">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <button type="button" id="vcMuteBtn" class="vc-btn" title="បិទ/បើកសំឡេង">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                                <span id="vcTimeDisplay" class="vc-time">00:00 / 00:00</span>
+                            </div>
+                            <div class="video-controls-right">
+                                <button type="button" id="vcFullscreenBtn" class="vc-btn" title="ពេញអេក្រង់">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="videoBlobLoader" class="video-blob-loader hidden">
+                        <div class="video-blob-spinner"></div>
+                        <span>កំពុងផ្ទុកវីដេអូ...</span>
+                    </div>
+                    <div id="vipLockedMessage" class="hidden"
+                        style="position: absolute; inset: 0; background-color: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10;">
                         <div style="font-size: 2.5rem; margin-bottom: 6px;">🔒</div>
-                        <h4 style="color: #facc15; font-size: 1rem; font-weight: 700;">វីដេអូនេះសម្រាប់តែសមាជិក VIP ប៉ុណ្ណោះ</h4>
-                        <p style="color: #aaa; font-size: 0.75rem; margin: 4px 0 14px;">សូមទិញសមាជិក VIP ដើម្បីទស្សនា!</p>
-                        <button onclick="buyVIP('VIP', '$2.00')" class="btn-submit" style="width: auto; background-color: #facc15; color: #000; padding: 8px 20px;">ទិញ VIP ឥឡូវនេះ</button>
+                        <h4 style="color: #facc15; font-size: 1rem; font-weight: 700;">វីដេអូនេះសម្រាប់តែសមាជិក VIP
+                            ប៉ុណ្ណោះ</h4>
+                        <p style="color: #aaa; font-size: 0.75rem; margin: 4px 0 14px;">សូមទិញសមាជិក VIP ដើម្បីទស្សនា!
+                        </p>
+                        <button onclick="buyVIP('VIP', '$2.00')" class="btn-submit"
+                            style="width: auto; background-color: #facc15; color: #000; padding: 8px 20px;">ទិញ VIP
+                            ឥឡូវនេះ</button>
                     </div>
                 </div>
 
@@ -606,7 +1509,8 @@
 
                 <div class="form-group">
                     <label>ឈ្មោះរឿងដុំ (Series Title)</label>
-                    <input type="text" id="quickAddSeriesTitleDisplay" disabled class="form-control" style="background-color: #222; color: #facc15; font-weight: bold;">
+                    <input type="text" id="quickAddSeriesTitleDisplay" disabled class="form-control"
+                        style="background-color: #222; color: #facc15; font-weight: bold;">
                 </div>
                 <div class="form-group">
                     <label>ចំណងជើងភាគ (ឧ. ភាគទី ៤ ឬ រដូវកាលទី ៤)</label>
@@ -624,12 +1528,17 @@
                     </select>
                 </div>
 
-                <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #121212; padding: 10px 12px; border-radius: 8px; border: 1px solid #333;">
-                    <input type="checkbox" id="quickAddIsHotCheckbox" style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
-                    <label for="quickAddIsHotCheckbox" style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot (មានសញ្ញាភ្លើង)</label>
+                <div class="form-group"
+                    style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #121212; padding: 10px 12px; border-radius: 8px; border: 1px solid #333;">
+                    <input type="checkbox" id="quickAddIsHotCheckbox"
+                        style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
+                    <label for="quickAddIsHotCheckbox"
+                        style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot
+                        (មានសញ្ញាភ្លើង)</label>
                 </div>
 
-                <button type="submit" class="btn-submit" style="background-color: #E50914; color: #fff; margin-top: 10px;">➕ បង្ហោះភាគនេះឥឡូវ</button>
+                <button type="submit" class="btn-submit"
+                    style="background-color: #E50914; color: #fff; margin-top: 10px;">➕ បង្ហោះភាគនេះឥឡូវ</button>
             </form>
         </div>
     </div>
@@ -639,9 +1548,12 @@
         <div class="modal-box" style="max-width: 650px; text-align: left;">
             <button onclick="toggleAdminModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
             <div class="admin-tabs">
-                <button onclick="switchAdminTab('status')" id="tabStatusBtn" class="tab-btn active-tab">🔴 បិទ/បើក វេបសាយ</button>
-                <button onclick="switchAdminTab('stats')" id="tabStatsBtn" class="tab-btn">📊 ស្ថិតិ & ប្រវត្តិមើល</button>
-                <button onclick="switchAdminTab('vipRank')" id="tabVipRankBtn" class="tab-btn">🏆 ថ្ងៃ VIP ភាគច្រើន</button>
+                <button onclick="switchAdminTab('status')" id="tabStatusBtn" class="tab-btn active-tab">🔴 បិទ/បើក
+                    វេបសាយ</button>
+                <button onclick="switchAdminTab('stats')" id="tabStatsBtn" class="tab-btn">📊 ស្ថិតិ &
+                    ប្រវត្តិមើល</button>
+                <button onclick="switchAdminTab('vipRank')" id="tabVipRankBtn" class="tab-btn">🏆 ថ្ងៃ VIP
+                    ភាគច្រើន</button>
                 <button onclick="switchAdminTab('upload')" id="tabUploadBtn" class="tab-btn">➕ បង្ហោះវីដេអូ</button>
                 <button onclick="switchAdminTab('episodes')" id="tabEpisodesBtn" class="tab-btn">📋 ភាគទាំងអស់</button>
                 <button onclick="switchAdminTab('members')" id="tabMembersBtn" class="tab-btn">👥 បញ្ជីសមាជិក</button>
@@ -652,32 +1564,38 @@
 
             <!-- Tab Maintenance Status -->
             <div id="adminTabStatus">
-                <div style="background-color: #121212; border: 1px solid #333; padding: 16px; border-radius: 12px; margin-bottom: 12px;">
-                    <h4 style="font-size: 0.9rem; color: #facc15; margin-bottom: 10px;">🛑 គ្រប់គ្រងស្ថានភាពដំណើរការវេបសាយ (Maintenance Mode)</h4>
-                    
+                <div
+                    style="background-color: #121212; border: 1px solid #333; padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.9rem; color: #facc15; margin-bottom: 10px;">🛑
+                        គ្រប់គ្រងស្ថានភាពដំណើរការវេបសាយ (Maintenance Mode)</h4>
+
                     <div class="form-group">
                         <label>ស្ថានភាពបច្ចុប្បន្ន៖</label>
-                        <div id="currentSiteStatusBadge" style="font-weight: bold; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; display: inline-block; margin-bottom: 10px;">
+                        <div id="currentSiteStatusBadge"
+                            style="font-weight: bold; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; display: inline-block; margin-bottom: 10px;">
                             ...
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>មូលហេតុ ឬសារជូនដំណឹង (សម្រាប់បង្ហាញដល់អ្នកមើលពេលបិទ)៖</label>
-                        <textarea id="maintenanceReasonInput" class="form-control" rows="3" placeholder="ឧ. វេបសាយកំពុងជួសជុល រង់ចាំប្រហែលជា ៥នាទី..."></textarea>
+                        <textarea id="maintenanceReasonInput" class="form-control" rows="3"
+                            placeholder="ឧ. វេបសាយកំពុងជួសជុល រង់ចាំប្រហែលជា ៥នាទី..."></textarea>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;">
-                        <button onclick="toggleWebsiteMaintenance(false)" style="background-color: #22c55e; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                        <button onclick="toggleWebsiteMaintenance(false)"
+                            style="background-color: #22c55e; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
                             🟢 បើកវេបសាយ (Online)
                         </button>
-                        <button onclick="toggleWebsiteMaintenance(true)" style="background-color: #dc2626; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                        <button onclick="toggleWebsiteMaintenance(true)"
+                            style="background-color: #dc2626; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
                             🔴 បិទវេបសាយ (Maintenance)
                         </button>
                     </div>
                 </div>
             </div>
-            
+
             <div id="adminTabStats" class="hidden">
                 <div class="stats-container">
                     <div class="stat-card">
@@ -696,23 +1614,32 @@
 
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminWatchHistorySearch" oninput="renderAdminWatchHistoryList()" placeholder="ស្វែងរកឈ្មោះអតិថិជន ដើម្បីមើលប្រវត្តិរឿង..." class="search-input" autocomplete="off">
+                    <input type="text" id="adminWatchHistorySearch" oninput="renderAdminWatchHistoryList()"
+                        placeholder="ស្វែងរកឈ្មោះអតិថិជន ដើម្បីមើលប្រវត្តិរឿង..." class="search-input"
+                        autocomplete="off">
                 </div>
-                
-                <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 10px;">👁️ ប្រវត្តិមើលរឿងរបស់អតិថិជនទាំងអស់៖</h4>
-                <div id="adminWatchHistoryContainer" style="display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto;"></div>
+
+                <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 10px;">👁️ ប្រវត្តិមើលរឿងរបស់អតិថិជនទាំងអស់៖
+                </h4>
+                <div id="adminWatchHistoryContainer"
+                    style="display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto;">
+                </div>
             </div>
 
             <div id="adminTabVipRank" class="hidden">
-                <h4 style="font-size: 0.85rem; color: #facc15; margin-bottom: 12px;">🏆 បញ្ជីសមាជិក VIP ដែលមានចំនួនថ្ងៃច្រើនជាងគេ (១ ដល់ ក្រោម)៖</h4>
-                <div id="vipRankingsContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto;"></div>
+                <h4 style="font-size: 0.85rem; color: #facc15; margin-bottom: 12px;">🏆 បញ្ជីសមាជិក VIP
+                    ដែលមានចំនួនថ្ងៃច្រើនជាងគេ (១ ដល់ ក្រោម)៖</h4>
+                <div id="vipRankingsContainer"
+                    style="display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto;"></div>
             </div>
 
             <!-- Upload Tab -->
             <div id="adminTabUpload" class="hidden">
                 <form id="uploadForm" onsubmit="handleVideoUpload(event)">
-                    <div class="form-group"><label>ចំណងជើងរឿងដុំ / ស៊េរី (ឧ. កំពូលព្រះបិសាច)</label><input type="text" id="seriesTitle" required placeholder="ឧ. កំពូលព្រះបិសាច" class="form-control"></div>
-                    <div class="form-group"><label>ចំណងជើងភាគ (ឧ. ភាគទី ១)</label><input type="text" id="epTitle" required placeholder="ឧ. ភាគទី ១" class="form-control"></div>
+                    <div class="form-group"><label>ចំណងជើងរឿងដុំ / ស៊េរី (ឧ. កំពូលព្រះបិសាច)</label><input type="text"
+                            id="seriesTitle" required placeholder="ឧ. កំពូលព្រះបិសាច" class="form-control"></div>
+                    <div class="form-group"><label>ចំណងជើងភាគ (ឧ. ភាគទី ១)</label><input type="text" id="epTitle"
+                            required placeholder="ឧ. ភាគទី ១" class="form-control"></div>
                     <div class="form-group"><label>ប្រភេទរឿង (Type)</label>
                         <select id="videoType" class="form-control">
                             <option value="រឿងភាគ">🎬 រឿងភាគ (Series)</option>
@@ -730,13 +1657,21 @@
                             <option value="តួស្រី">💃 តួស្រី</option>
                         </select>
                     </div>
-                    <div class="form-group"><label>លីងវីដេអូ (Video URL)</label><input type="url" id="videoUrl" required placeholder="https://..." class="form-control"></div>
-                    <div class="form-group"><label>លីងរូបភាព Thumbnail រឿង (Image URL)</label><input type="url" id="imageUrl" required placeholder="https://..." class="form-control"></div>
-                    <div class="form-group"><label>ប្រភេទការមើល</label><select id="accessType" class="form-control"><option value="free">ឥតគិតថ្លៃ (Free)</option><option value="vip">សម្រាប់ VIP (VIP Only)</option></select></div>
+                    <div class="form-group"><label>លីងវីដេអូ (Video URL)</label><input type="url" id="videoUrl" required
+                            placeholder="https://..." class="form-control"></div>
+                    <div class="form-group"><label>លីងរូបភាព Thumbnail រឿង (Image URL)</label><input type="url"
+                            id="imageUrl" required placeholder="https://..." class="form-control"></div>
+                    <div class="form-group"><label>ប្រភេទការមើល</label><select id="accessType" class="form-control">
+                            <option value="free">ឥតគិតថ្លៃ (Free)</option>
+                            <option value="vip">សម្រាប់ VIP (VIP Only)</option>
+                        </select></div>
 
                     <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
-                        <input type="checkbox" id="isHot" style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
-                        <label for="isHot" style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot (មានសញ្ញាភ្លើង)</label>
+                        <input type="checkbox" id="isHot"
+                            style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
+                        <label for="isHot"
+                            style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot
+                            (មានសញ្ញាភ្លើង)</label>
                     </div>
                     <button type="submit" class="btn-submit">បញ្ជូនការបង្ហោះវីដេអូ</button>
                 </form>
@@ -745,43 +1680,60 @@
             <div id="adminTabEpisodes" class="hidden">
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminEpisodeSearchInput" oninput="renderAdminAllEpisodesList()" placeholder="ស្វែងរកឈ្មោះរឿង ឬភាគដើម្បីកែប្រែ/លុប..." class="search-input" autocomplete="off">
+                    <input type="text" id="adminEpisodeSearchInput" oninput="renderAdminAllEpisodesList()"
+                        placeholder="ស្វែងរកឈ្មោះរឿង ឬភាគដើម្បីកែប្រែ/លុប..." class="search-input" autocomplete="off">
                 </div>
                 <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 10px;">📋 បញ្ជីភាគវីដេអូសរុប៖</h4>
-                <div id="adminAllEpisodesList" style="display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto;"></div>
+                <div id="adminAllEpisodesList"
+                    style="display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto;"></div>
             </div>
 
             <div id="adminTabMembers" class="hidden">
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminMemberSearchInput" oninput="renderAdminMemberList()" placeholder="ស្វែងរកឈ្មោះសមាជិកតាម Username..." class="search-input" autocomplete="off">
+                    <input type="text" id="adminMemberSearchInput" oninput="renderAdminMemberList()"
+                        placeholder="ស្វែងរកឈ្មោះសមាជិកតាម Username..." class="search-input" autocomplete="off">
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <h4 style="font-size: 0.85rem; color: #bbb;">👥 បញ្ជីសមាជិកសរុប (VIP និងធម្មតា)៖</h4>
-                    <span id="memberCountBadge" style="font-size: 0.75rem; color: #facc15; background: rgba(250,204,21,0.1); padding: 2px 8px; border-radius: 6px;"></span>
+                    <span id="memberCountBadge"
+                        style="font-size: 0.75rem; color: #facc15; background: rgba(250,204,21,0.1); padding: 2px 8px; border-radius: 6px;"></span>
                 </div>
-                <div id="adminMemberListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;"></div>
+                <div id="adminMemberListContainer"
+                    style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;"></div>
             </div>
 
             <div id="adminTabBanners" class="hidden">
                 <form onsubmit="saveBannerSettings(event)">
-                    <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 12px;">🖼️ កែសម្រួលលីងរូបភាព Banner Carousel (៣ ទៅដល់ ៨ រូបភាព)៖</h4>
-                    <div class="form-group"><label>Banner ទី ១ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl1" required class="form-control" placeholder="https://..."></div>
-                    <div class="form-group"><label>Banner ទី ២ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl2" required class="form-control" placeholder="https://..."></div>
-                    <div class="form-group"><label>Banner ទី ៣ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl3" required class="form-control" placeholder="https://..."></div>
-                    <div class="form-group"><label>Banner ទី ៤ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl4" class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
-                    <div class="form-group"><label>Banner ទី ៥ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl5" class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
-                    <div class="form-group"><label>Banner ទី ៦ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl6" class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
-                    <div class="form-group"><label>Banner ទី ៧ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl7" class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
-                    <div class="form-group"><label>Banner ទី ៨ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl8" class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
-                    <button type="submit" class="btn-submit" style="background-color: #2563eb; color: #fff; margin-top: 8px;">រក្សាទុក Banner ទាំងអស់</button>
+                    <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 12px;">🖼️ កែសម្រួលលីងរូបភាព Banner
+                        Carousel (៣ ទៅដល់ ៨ រូបភាព)៖</h4>
+                    <div class="form-group"><label>Banner ទី ១ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl1"
+                            required class="form-control" placeholder="https://..."></div>
+                    <div class="form-group"><label>Banner ទី ២ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl2"
+                            required class="form-control" placeholder="https://..."></div>
+                    <div class="form-group"><label>Banner ទី ៣ (តម្រូវឱ្យមាន)</label><input type="url" id="bannerUrl3"
+                            required class="form-control" placeholder="https://..."></div>
+                    <div class="form-group"><label>Banner ទី ៤ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl4"
+                            class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
+                    <div class="form-group"><label>Banner ទី ៥ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl5"
+                            class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
+                    <div class="form-group"><label>Banner ទី ៦ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl6"
+                            class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
+                    <div class="form-group"><label>Banner ទី ៧ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl7"
+                            class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
+                    <div class="form-group"><label>Banner ទី ៨ (ជម្រើសបន្ថែម)</label><input type="url" id="bannerUrl8"
+                            class="form-control" placeholder="https://... (ទុកទទេបើមិនប្រើ)"></div>
+                    <button type="submit" class="btn-submit"
+                        style="background-color: #2563eb; color: #fff; margin-top: 8px;">រក្សាទុក Banner
+                        ទាំងអស់</button>
                 </form>
             </div>
 
             <div id="adminTabVip" class="hidden">
                 <form onsubmit="saveVipSettings(event)">
                     <div id="vipSettingsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
-                    <button type="submit" class="btn-submit" style="background-color: #facc15; color: #000; margin-top: 12px;">រក្សាទុកកញ្ចប់ VIP</button>
+                    <button type="submit" class="btn-submit"
+                        style="background-color: #facc15; color: #000; margin-top: 12px;">រក្សាទុកកញ្ចប់ VIP</button>
                 </form>
             </div>
 
@@ -791,12 +1743,14 @@
                     <h4 style="color: #38bdf8;">👤 ផ្ដល់ VIP ឲ្យអតិថិជនម្នាក់ (Single User)</h4>
                     <p>បន្ថែមពេល VIP តាមនាទី ម៉ោង ឬថ្ងៃ ទៅឲ្យ Telegram Username ជាក់លាក់។</p>
                     <form onsubmit="assignVipToUser(event)">
-                        <div class="form-group"><label>Telegram Username របស់អតិថិជន</label><input type="text" id="targetTgUser" required placeholder="@username" class="form-control"></div>
-                        
+                        <div class="form-group"><label>Telegram Username របស់អតិថិជន</label><input type="text"
+                                id="targetTgUser" required placeholder="@username" class="form-control"></div>
+
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
                             <div class="form-group">
                                 <label>ចំនួន (Value)</label>
-                                <input type="number" id="vipAmountValue" required value="1" min="1" class="form-control">
+                                <input type="number" id="vipAmountValue" required value="1" min="1"
+                                    class="form-control">
                             </div>
                             <div class="form-group">
                                 <label>ឯកតា (Unit)</label>
@@ -808,19 +1762,23 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn-submit" style="background-color: #229ED9;">✅ ផ្ដល់សិទ្ធិ VIP តាមចំនួនកំណត់</button>
+                        <button type="submit" class="btn-submit" style="background-color: #229ED9;">✅ ផ្ដល់សិទ្ធិ VIP
+                            តាមចំនួនកំណត់</button>
                     </form>
                 </div>
 
                 <!-- 2. បន្ថែមពេល VIP ឲ្យតែសមាជិក VIP ដែលកំពុងមានស្រាប់ (សងថ្ងៃ VIP) -->
                 <div class="vip-action-card" style="border-color: rgba(250, 204, 21, 0.5);">
                     <h4 style="color: #facc15;">👑 បន្ថែមពេល VIP ឲ្យតែសមាជិក VIP ដែលមានស្រាប់ (Existing VIP Only)</h4>
-                    <p>បន្ថែមនាទី ម៉ោង ឬថ្ងៃ ទៅលើថ្ងៃ/ម៉ោង/នាទីដែលនៅសល់របស់ <strong>តែសមាជិក VIP ដែលកំពុងមាន VIP ស្រាប់</strong> ដើម្បីសងថ្ងៃដែលខាតបង់។ សមាជិកធម្មតា <strong>មិនត្រូវបានបន្ថែមទេ</strong>។</p>
+                    <p>បន្ថែមនាទី ម៉ោង ឬថ្ងៃ ទៅលើថ្ងៃ/ម៉ោង/នាទីដែលនៅសល់របស់ <strong>តែសមាជិក VIP ដែលកំពុងមាន VIP
+                            ស្រាប់</strong> ដើម្បីសងថ្ងៃដែលខាតបង់។ សមាជិកធម្មតា <strong>មិនត្រូវបានបន្ថែមទេ</strong>។
+                    </p>
                     <form onsubmit="addTimeToExistingVipUsers(event)">
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
                             <div class="form-group">
                                 <label>ចំនួនបន្ថែម (Value)</label>
-                                <input type="number" id="existingVipAmountValue" required value="1" min="1" class="form-control">
+                                <input type="number" id="existingVipAmountValue" required value="1" min="1"
+                                    class="form-control">
                             </div>
                             <div class="form-group">
                                 <label>ឯកតា (Unit)</label>
@@ -831,19 +1789,22 @@
                                 </select>
                             </div>
                         </div>
-                        <button type="submit" class="btn-submit" style="background-color: #eab308; color: #000;">👑 បន្ថែមពេលឲ្យតែសមាជិក VIP</button>
+                        <button type="submit" class="btn-submit" style="background-color: #eab308; color: #000;">👑
+                            បន្ថែមពេលឲ្យតែសមាជិក VIP</button>
                     </form>
                 </div>
 
                 <!-- 3. ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ -->
                 <div class="vip-action-card" style="border-color: rgba(34, 197, 94, 0.5);">
                     <h4 style="color: #22c55e;">🌐 ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ (All Users)</h4>
-                    <p>ផ្ដល់សិទ្ធិ VIP (តាមនាទី ម៉ោង ឬថ្ងៃ) ទៅឲ្យ <strong>អ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ</strong> (រួមទាំងសមាជិកធម្មតាផង ដើម្បីឲ្យមាន VIP ទាំងអស់គ្នា)។</p>
+                    <p>ផ្ដល់សិទ្ធិ VIP (តាមនាទី ម៉ោង ឬថ្ងៃ) ទៅឲ្យ <strong>អ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ</strong>
+                        (រួមទាំងសមាជិកធម្មតាផង ដើម្បីឲ្យមាន VIP ទាំងអស់គ្នា)។</p>
                     <form onsubmit="grantVipToAllUsers(event)">
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
                             <div class="form-group">
                                 <label>ចំនួន (Value)</label>
-                                <input type="number" id="allUsersVipAmountValue" required value="1" min="1" class="form-control">
+                                <input type="number" id="allUsersVipAmountValue" required value="1" min="1"
+                                    class="form-control">
                             </div>
                             <div class="form-group">
                                 <label>ឯកតា (Unit)</label>
@@ -854,7 +1815,8 @@
                                 </select>
                             </div>
                         </div>
-                        <button type="submit" class="btn-submit" style="background-color: #16a34a; color: #fff;">🌐 ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់</button>
+                        <button type="submit" class="btn-submit" style="background-color: #16a34a; color: #fff;">🌐
+                            ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់</button>
                     </form>
                 </div>
 
@@ -870,8 +1832,10 @@
             <h3 style="font-size: 0.95rem; margin-bottom: 14px; color: #E50914;">✏️ កែសម្រួលភាគវីដេអូ</h3>
             <form id="editForm" onsubmit="saveEditedVideo(event)">
                 <input type="hidden" id="editId">
-                <div class="form-group"><label>ចំណងជើងរឿងដុំ</label><input type="text" id="editSeriesTitle" required class="form-control"></div>
-                <div class="form-group"><label>ចំណងជើងភាគ</label><input type="text" id="editEpTitle" required class="form-control"></div>
+                <div class="form-group"><label>ចំណងជើងរឿងដុំ</label><input type="text" id="editSeriesTitle" required
+                        class="form-control"></div>
+                <div class="form-group"><label>ចំណងជើងភាគ</label><input type="text" id="editEpTitle" required
+                        class="form-control"></div>
                 <div class="form-group"><label>ប្រភេទរឿង</label>
                     <select id="editVideoType" class="form-control">
                         <option value="រឿងភាគ">រឿងភាគ</option>
@@ -889,8 +1853,10 @@
                         <option value="តួស្រី">តួស្រី</option>
                     </select>
                 </div>
-                <div class="form-group"><label>លីងវីដេអូ</label><input type="url" id="editVideoUrl" required class="form-control"></div>
-                <div class="form-group"><label>លីងរូបភាព Thumbnail</label><input type="url" id="editImageUrl" required class="form-control"></div>
+                <div class="form-group"><label>លីងវីដេអូ</label><input type="url" id="editVideoUrl" required
+                        class="form-control"></div>
+                <div class="form-group"><label>លីងរូបភាព Thumbnail</label><input type="url" id="editImageUrl" required
+                        class="form-control"></div>
                 <div class="form-group">
                     <label>ប្រភេទការមើល</label>
                     <select id="editAccessType" class="form-control">
@@ -899,8 +1865,11 @@
                     </select>
                 </div>
                 <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="editIsHot" style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
-                    <label for="editIsHot" style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot (មានសញ្ញាភ្លើង)</label>
+                    <input type="checkbox" id="editIsHot"
+                        style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
+                    <label for="editIsHot"
+                        style="margin-bottom: 0; color: #facc15; font-weight: bold; cursor: pointer;">🔥 រឿង Hot
+                        (មានសញ្ញាភ្លើង)</label>
                 </div>
                 <button type="submit" class="btn-submit">រក្សាទុកការកែប្រែ</button>
             </form>
@@ -1047,7 +2016,7 @@
             }
         }
 
-        window.toggleWebsiteMaintenance = async function(shouldClose) {
+        window.toggleWebsiteMaintenance = async function (shouldClose) {
             if (!isUserAdmin()) return;
 
             const reasonInput = document.getElementById('maintenanceReasonInput');
@@ -1076,7 +2045,7 @@
                 alert("កំហុស៖ " + err.message);
             }
         }
-        
+
         async function sendTelegramAlert(textMsg, token = botToken, targetChatId = chatId) {
             try {
                 await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -1084,7 +2053,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ chat_id: targetChatId, text: textMsg, parse_mode: 'Markdown' })
                 });
-            } catch (err) {}
+            } catch (err) { }
         }
 
         async function sendVipTelegramAlert(textMsg) {
@@ -1097,20 +2066,20 @@
 
         async function sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl) {
             const textMsg = `🎬 **មានការបង្ហោះរឿងថ្មីនៅលើវេបសាយ!**\n\n` +
-                            `📌 **ឈ្មោះរឿង:** ${series}\n` +
-                            `🎞️ **ចំណងជើងភាគ/រដូវកាល:** ${ep}\n` +
-                            `📽️ **ប្រភេទរឿង:** ${type}\n` +
-                            `🏷️ **ប្រភេទសាច់រឿង:** ${category}\n` +
-                            `🔗 **លីងវីដេអូ:** ${videoUrl}\n` +
-                            `🖼️ **លីងរូបភាព:** ${imageUrl}\n\n` +
-                            `🌐 **វេបសាយ:** DekMerl-ដេកមើល`;
+                `📌 **ឈ្មោះរឿង:** ${series}\n` +
+                `🎞️ **ចំណងជើងភាគ/រដូវកាល:** ${ep}\n` +
+                `📽️ **ប្រភេទរឿង:** ${type}\n` +
+                `🏷️ **ប្រភេទសាច់រឿង:** ${category}\n` +
+                `🔗 **លីងវីដេអូ:** ${videoUrl}\n` +
+                `🖼️ **លីងរូបភាព:** ${imageUrl}\n\n` +
+                `🌐 **វេបសាយ:** DekMerl-ដេកមើល`;
             await sendTelegramAlert(textMsg, movieBotToken, movieChatId);
         }
 
         function formatTimeRemaining(expiryTime) {
             const diffMs = expiryTime - Date.now();
             if (diffMs <= 0) return "ផុតកំណត់";
-            
+
             const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
@@ -1135,7 +2104,7 @@
             if (!user || !user.username) return;
             const cleanUserKey = user.username.replace(/[^a-zA-Z0-9_]/g, '');
             const userRef = ref(db, 'users/' + cleanUserKey);
-            
+
             const userData = {
                 username: user.username,
                 first_name: user.first_name || '',
@@ -1145,7 +2114,7 @@
 
             try {
                 await update(userRef, userData);
-            } catch(e) {}
+            } catch (e) { }
         }
 
         function updateUserActivityStatus(currentlyWatching = null) {
@@ -1162,7 +2131,7 @@
 
             try {
                 update(userRef, payload);
-            } catch(e) {}
+            } catch (e) { }
         }
 
         function recordWatchHistory(seriesName, epTitle) {
@@ -1178,7 +2147,7 @@
 
             try {
                 set(historyRef, historyData);
-            } catch(e) {}
+            } catch (e) { }
 
             updateUserActivityStatus(`កំពុងមើលរឿង៖ ${seriesName} (${epTitle})`);
         }
@@ -1199,12 +2168,12 @@
                     saveUserToDatabase(user);
 
                     window.history.replaceState({}, document.title, window.location.pathname);
-                    if (!savedBefore) { 
-                        sendTelegramAlert(`👤 **អតិថិជនថ្មីបានចុះឈ្មោះ/ចូលប្រើប្រាស់!**\n\n🆔 ID: ${user.id}\n👤 ឈ្មោះ: ${user.first_name}\n🌐 Username: ${user.username}\n📅 ពេលវាលា: ${new Date().toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`); 
+                    if (!savedBefore) {
+                        sendTelegramAlert(`👤 **អតិថិជនថ្មីបានចុះឈ្មោះ/ចូលប្រើប្រាស់!**\n\n🆔 ID: ${user.id}\n👤 ឈ្មោះ: ${user.first_name}\n🌐 Username: ${user.username}\n📅 ពេលវាលា: ${new Date().toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
                     }
                     return user;
                 }
-            } catch(e) {}
+            } catch (e) { }
             const saved = localStorage.getItem('dekmerl_tg_user');
             if (saved) {
                 const user = JSON.parse(saved);
@@ -1234,14 +2203,14 @@
                 const data = snapshot.val();
                 if (data) {
                     window.dbUsersList = data;
-                    if(!document.getElementById('adminModal').classList.contains('hidden')) {
+                    if (!document.getElementById('adminModal').classList.contains('hidden')) {
                         renderAdminMemberList();
                         renderAdminWatchHistoryList();
                         renderVipRankingsList();
                         renderVipUserList();
                         updateStatsUI();
                     }
-                    if(!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
+                    if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
                         renderPublicVipRankingsList();
                     }
                     if (window.currentUserTgObj) {
@@ -1273,13 +2242,13 @@
 
         function renderBanners() {
             const track = document.getElementById('carouselSlides');
-            if(!track) return;
+            if (!track) return;
             track.innerHTML = window.bannerImages.map(imgUrl => `
                 <div class="slide"><img src="${imgUrl}" alt="Banner" loading="lazy"></div>
             `).join('');
         }
 
-        window.saveBannerSettings = function(e) {
+        window.saveBannerSettings = function (e) {
             e.preventDefault();
             const banners = [];
             for (let i = 1; i <= 8; i++) {
@@ -1296,7 +2265,7 @@
 
             window.bannerImages = banners;
             localStorage.setItem('dekmerl_banners', JSON.stringify(window.bannerImages));
-            try { set(ref(db, 'banners'), window.bannerImages); } catch(err) {}
+            try { set(ref(db, 'banners'), window.bannerImages); } catch (err) { }
 
             renderBanners();
             alert(`បានរក្សាទុក និងប្ដូររូបភាព Banner ចំនួន ${banners.length} ជោគជ័យ!`);
@@ -1345,7 +2314,7 @@
                         if (txResult.committed && shouldSendAlert) {
                             await sendExpiredVipTelegramAlert(`⚠️ **សមាជិក VIP បានអស់សុពលភាព!**\n\n👤 អតិថិជន: ${u.username}\n🔻 ស្ថានភាព: បានធ្លាក់មកជាសមាជិកធម្មតាវិញ\n📅 ពេលវាលាផុតកំណត់: ${new Date(expiredAtTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }
             }
         }
@@ -1359,7 +2328,7 @@
             listenToBottom70Refresh();
             checkVipExpiryBackground();
             setInterval(checkVipExpiryBackground, 30000);
-            
+
             setInterval(() => {
                 updateUserActivityStatus();
             }, 60000);
@@ -1368,7 +2337,7 @@
             let currentSlide = 0;
             if (slides) {
                 setInterval(() => {
-                    if(window.bannerImages.length > 0) {
+                    if (window.bannerImages.length > 0) {
                         currentSlide = (currentSlide + 1) % window.bannerImages.length;
                         slides.style.transform = `translateX(-${currentSlide * 100}%)`;
                     }
@@ -1403,7 +2372,7 @@
                 const hasVip = isUserVip();
                 let vipCountdownText = "";
                 const isDeveloper = window.currentUserTgObj.username.toLowerCase().trim() === superAdminTelegram;
-                
+
                 if (hasVip && !isUserAdmin()) {
                     const username = window.currentUserTgObj.username.toLowerCase().trim();
                     const cleanUserKey = username.replace(/[^a-zA-Z0-9_]/g, '');
@@ -1437,7 +2406,7 @@
                 `;
             } else {
                 if (container.querySelector('script') || container.querySelector('iframe')) return;
-                
+
                 container.innerHTML = '';
                 const script = document.createElement('script');
                 script.async = true;
@@ -1451,7 +2420,7 @@
             }
         }
 
-        window.logoutUser = function() {
+        window.logoutUser = function () {
             localStorage.removeItem('dekmerl_tg_user');
             window.currentUserTgObj = null;
             window.location.reload();
@@ -1466,10 +2435,10 @@
         function isUserVip() {
             if (!window.currentUserTgObj) return false;
             if (isUserAdmin()) return true;
-            
+
             const username = window.currentUserTgObj.username.toLowerCase().trim();
             const cleanUserKey = username.replace(/[^a-zA-Z0-9_]/g, '');
-            
+
             if (window.dbUsersList && window.dbUsersList[cleanUserKey]) {
                 const userRecord = window.dbUsersList[cleanUserKey];
                 if (userRecord.vipExpiry && Number(userRecord.vipExpiry) > Date.now()) {
@@ -1513,7 +2482,7 @@
             `).join('');
         }
 
-        window.buyVIP = function(plan, price) {
+        window.buyVIP = function (plan, price) {
             if (!window.currentUserTgObj) {
                 alert("សូមចុចប៊ូតុង Telegram កៀនស្ដាំខាងលើដើម្បីភ្ជាប់គណនីរបស់អ្នកជាមុនសិន!");
                 return;
@@ -1522,18 +2491,18 @@
             window.open(`https://t.me/RIENML1?text=${message}`, '_blank');
         }
 
-        window.openPublicVipRankModal = function() {
+        window.openPublicVipRankModal = function () {
             renderPublicVipRankingsList();
             document.getElementById('publicVipRankModal').classList.remove('hidden');
         }
 
-        window.closePublicVipRankModal = function() {
+        window.closePublicVipRankModal = function () {
             document.getElementById('publicVipRankModal').classList.add('hidden');
         }
 
         function renderPublicVipRankingsList() {
             const container = document.getElementById('publicVipRankingsContainer');
-            if(!container) return;
+            if (!container) return;
 
             let vipUsersArr = [];
             const now = Date.now();
@@ -1566,9 +2535,9 @@
                 const rankNum = index + 1;
                 const timeStr = formatTimeRemaining(item.expiry);
                 let rankColor = "#aaa";
-                if(rankNum === 1) rankColor = "#facc15";
-                else if(rankNum === 2) rankColor = "#e2e8f0";
-                else if(rankNum === 3) rankColor = "#b45309";
+                if (rankNum === 1) rankColor = "#facc15";
+                else if (rankNum === 2) rankColor = "#e2e8f0";
+                else if (rankNum === 3) rankColor = "#b45309";
 
                 return `
                     <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
@@ -1591,7 +2560,7 @@
             }).join('');
         }
 
-        window.toggleAdminModal = function() {
+        window.toggleAdminModal = function () {
             document.getElementById('adminModal').classList.toggle('hidden');
             renderAdminWatchHistoryList();
             renderAdminMemberList();
@@ -1601,7 +2570,7 @@
             applyMaintenanceModeUI();
         }
 
-        window.switchAdminTab = function(tabName) {
+        window.switchAdminTab = function (tabName) {
             document.getElementById('adminTabStatus').classList.add('hidden');
             document.getElementById('adminTabStats').classList.add('hidden');
             document.getElementById('adminTabVipRank').classList.add('hidden');
@@ -1664,7 +2633,7 @@
             }
         }
 
-        window.renderAdminWatchHistoryList = function() {
+        window.renderAdminWatchHistoryList = function () {
             const container = document.getElementById('adminWatchHistoryContainer');
             if (!container) return;
 
@@ -1740,9 +2709,9 @@
             }).join('');
         }
 
-        window.renderVipRankingsList = function() {
+        window.renderVipRankingsList = function () {
             const container = document.getElementById('vipRankingsContainer');
-            if(!container) return;
+            if (!container) return;
 
             let vipUsersArr = [];
             const now = Date.now();
@@ -1775,9 +2744,9 @@
                 const rankNum = index + 1;
                 const timeStr = formatTimeRemaining(item.expiry);
                 let rankColor = "#aaa";
-                if(rankNum === 1) rankColor = "#facc15";
-                else if(rankNum === 2) rankColor = "#e2e8f0";
-                else if(rankNum === 3) rankColor = "#b45309";
+                if (rankNum === 1) rankColor = "#facc15";
+                else if (rankNum === 2) rankColor = "#e2e8f0";
+                else if (rankNum === 3) rankColor = "#b45309";
 
                 return `
                     <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
@@ -1800,24 +2769,24 @@
             }).join('');
         }
 
-        window.renderAdminMemberList = function() {
+        window.renderAdminMemberList = function () {
             const container = document.getElementById('adminMemberListContainer');
             const countBadge = document.getElementById('memberCountBadge');
-            if(!container) return;
+            if (!container) return;
 
             const searchQuery = (document.getElementById('adminMemberSearchInput')?.value || '').toLowerCase().trim();
             let usersArr = Object.values(window.dbUsersList || {});
-            
+
             if (searchQuery !== '') {
                 usersArr = usersArr.filter(u => u.username.toLowerCase().includes(searchQuery) || (u.first_name && u.first_name.toLowerCase().includes(searchQuery)));
             }
 
-            if(countBadge) {
+            if (countBadge) {
                 const totalVipCount = usersArr.filter(u => u.vipExpiry && Number(u.vipExpiry) > Date.now()).length;
                 countBadge.innerText = `សរុប: ${usersArr.length}នាក់ | VIP: ${totalVipCount}នាក់`;
             }
 
-            if(usersArr.length === 0) {
+            if (usersArr.length === 0) {
                 container.innerHTML = `<p style="font-size: 0.75rem; color: #666; text-align: center; padding: 15px;">មិនទាន់មានសមាជិកចុះឈ្មោះ ឬរកមិនឃើញឡើយ។</p>`;
                 return;
             }
@@ -1829,7 +2798,7 @@
                 const isVip = expiry > Date.now();
                 const isDeveloper = u.username.toLowerCase().trim() === superAdminTelegram;
                 let timeStr = "";
-                if(isVip) {
+                if (isVip) {
                     timeStr = `(សល់ ${formatTimeRemaining(expiry)})`;
                 }
 
@@ -1854,17 +2823,17 @@
             }).join('');
         }
 
-        window.quickManageVip = function(username) {
+        window.quickManageVip = function (username) {
             switchAdminTab('users');
             document.getElementById('targetTgUser').value = username;
         }
 
-        window.removeUserRecord = async function(username) {
-            if(confirm(`តើអ្នកពិតជាចង់លុបគណនី ${username} នេះចេញពីប្រព័ន្ធមែនទេ?`)) {
+        window.removeUserRecord = async function (username) {
+            if (confirm(`តើអ្នកពិតជាចង់លុបគណនី ${username} នេះចេញពីប្រព័ន្ធមែនទេ?`)) {
                 const cleanUserKey = username.replace(/[^a-zA-Z0-9_]/g, '');
                 try {
                     await remove(ref(db, 'users/' + cleanUserKey));
-                } catch(e) {}
+                } catch (e) { }
 
                 let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
                 delete vipUsers[username];
@@ -1877,17 +2846,17 @@
             }
         }
 
-        window.renderAdminAllEpisodesList = function() {
+        window.renderAdminAllEpisodesList = function () {
             const listContainer = document.getElementById('adminAllEpisodesList');
-            if(!listContainer) return;
+            if (!listContainer) return;
             const searchQuery = (document.getElementById('adminEpisodeSearchInput')?.value || '').toLowerCase().trim();
 
             let list = window.videos;
-            if(searchQuery !== '') {
+            if (searchQuery !== '') {
                 list = list.filter(v => v.series.toLowerCase().includes(searchQuery) || v.ep.toLowerCase().includes(searchQuery));
             }
 
-            if(list.length === 0) {
+            if (list.length === 0) {
                 listContainer.innerHTML = `<p style="font-size: 0.75rem; color: #666; text-align: center; padding: 10px;">មិនទាន់មានភាគវីដេអូ ឬរកមិនឃើញឡើយ។</p>`;
                 return;
             }
@@ -1905,25 +2874,25 @@
             `).join('');
         }
 
-        window.deleteEpisode = async function(id) {
-            if(confirm(`តើអ្នកពិតជាចង់លុបភាគនេះមែនទេ?`)) {
+        window.deleteEpisode = async function (id) {
+            if (confirm(`តើអ្នកពិតជាចង់លុបភាគនេះមែនទេ?`)) {
                 try {
                     await remove(ref(db, 'videos/' + id));
                     renderAdminAllEpisodesList();
                     alert("បានលុបភាគវីដេអូជោគជ័យ!");
-                } catch(err) {
+                } catch (err) {
                     alert("កំហុស៖ " + err.message);
                 }
             }
         }
 
-        window.assignVipToUser = async function(e) {
+        window.assignVipToUser = async function (e) {
             e.preventDefault();
             if (!isUserAdmin()) return;
 
             let tgUser = document.getElementById('targetTgUser').value.toLowerCase().trim();
-            if(!tgUser.startsWith('@')) tgUser = '@' + tgUser;
-            
+            if (!tgUser.startsWith('@')) tgUser = '@' + tgUser;
+
             const amount = document.getElementById('vipAmountValue').value;
             const unit = document.getElementById('vipTimeUnit').value;
             const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
@@ -1946,7 +2915,7 @@
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(vipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-                
+
                 await sendVipTelegramAlert(`💎 **ដំណឹងបញ្ជាក់ការផ្ដល់សិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${tgUser}\n⏳ រយៈពេល: ${unitLabel}\n👑 អ្នកគ្រប់គ្រងអនុម័ត: ${adminName}\n📅 ថ្ងៃផុតកំណត់: ${new Date(expiryTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
 
                 document.getElementById('targetTgUser').value = "";
@@ -1955,13 +2924,13 @@
                 renderVipRankingsList();
                 renderTelegramLoginWidget();
                 alert(`បានផ្ដល់សិទ្ធិ VIP ជូន ${tgUser} រយៈពេល ${unitLabel} ជោគជ័យ!`);
-            } catch(err) {
+            } catch (err) {
                 alert("កំហុស៖ " + err.message);
             }
         }
 
         // មុខងារទី ១៖ បន្ថែមពេល VIP ទៅឲ្យតែសមាជិក VIP ដែលកំពុងមាន VIP ស្រាប់ (សងថ្ងៃ VIP)
-        window.addTimeToExistingVipUsers = async function(e) {
+        window.addTimeToExistingVipUsers = async function (e) {
             e.preventDefault();
             if (!isUserAdmin()) return;
 
@@ -2013,7 +2982,7 @@
         }
 
         // មុខងារទី ២៖ ផ្ដល់ VIP (នាទី / ម៉ោង / ថ្ងៃ) ទៅឲ្យអ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ
-        window.grantVipToAllUsers = async function(e) {
+        window.grantVipToAllUsers = async function (e) {
             e.preventDefault();
             if (!isUserAdmin()) return;
 
@@ -2065,8 +3034,8 @@
 
         function renderVipUserList() {
             const list = document.getElementById('vipUserList');
-            if(!list) return;
-            
+            if (!list) return;
+
             let vipUsersArr = [];
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
@@ -2076,7 +3045,7 @@
                 });
             }
 
-            if(vipUsersArr.length === 0) {
+            if (vipUsersArr.length === 0) {
                 list.innerHTML = `<p style="font-size: 0.75rem; color: #666;">មិនទាន់មានសមាជិក VIP ទេ។</p>`;
                 return;
             }
@@ -2091,14 +3060,14 @@
             }).join('');
         }
 
-        window.removeVipUser = async function(user) {
+        window.removeVipUser = async function (user) {
             const cleanUserKey = user.replace(/[^a-zA-Z0-9_]/g, '');
             try {
                 await update(ref(db, 'users/' + cleanUserKey), {
                     vipExpiry: null,
                     notifiedExpired: true
                 });
-            } catch(e) {}
+            } catch (e) { }
 
             let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
             delete vipUsers[user];
@@ -2124,7 +3093,7 @@
                     });
                 }
                 renderVideos();
-                
+
                 const openModalSeries = document.getElementById('seriesModalTitle').innerText;
                 if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
                     openSeriesModal(openModalSeries, false);
@@ -2132,14 +3101,14 @@
             });
         }
 
-        window.filterCategory = function(cat) {
+        window.filterCategory = function (cat) {
             window.currentCategory = cat;
             document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active-cat'));
             document.getElementById(`cat_${cat}`).classList.add('active-cat');
             renderVideos();
         }
 
-        window.refreshBottom70Movies = async function() {
+        window.refreshBottom70Movies = async function () {
             if (!isUserAdmin()) return;
 
             let seriesMap = {};
@@ -2169,7 +3138,7 @@
 
             const bottomCount = Math.ceil(nonHotSeries.length * 0.7);
             const bottomPart = nonHotSeries.slice(nonHotSeries.length - bottomCount);
-            
+
             for (let i = bottomPart.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [bottomPart[i], bottomPart[j]] = [bottomPart[j], bottomPart[i]];
@@ -2189,7 +3158,7 @@
             }
         }
 
-        window.handleVideoUpload = async function(e) {
+        window.handleVideoUpload = async function (e) {
             e.preventDefault();
             const series = document.getElementById('seriesTitle').value.trim();
             const ep = document.getElementById('epTitle').value.trim();
@@ -2197,7 +3166,7 @@
             const category = document.getElementById('videoCategory').value;
             const videoUrl = document.getElementById('videoUrl').value.trim();
             const imageUrl = document.getElementById('imageUrl').value.trim();
-            
+
             let accessType = document.getElementById('accessType').value;
             if (category === 'រឿងឥតគិតថ្លៃ') {
                 accessType = 'free';
@@ -2208,7 +3177,7 @@
             try {
                 const newVideoRef = push(ref(db, 'videos'));
                 await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, createdAt: Date.now() });
-                
+
                 sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
 
                 document.getElementById('uploadForm').reset();
@@ -2219,7 +3188,7 @@
             }
         }
 
-        window.handleQuickAddEpisode = async function(e) {
+        window.handleQuickAddEpisode = async function (e) {
             e.preventDefault();
             const series = document.getElementById('quickAddSeriesTitle').value;
             const ep = document.getElementById('quickAddEpTitle').value.trim();
@@ -2229,13 +3198,13 @@
             const videoUrl = document.getElementById('quickAddVideoUrl').value.trim();
             let accessType = document.getElementById('quickAddAccessType').value;
             if (category === 'រឿងឥតគិតថ្លៃ') accessType = 'free';
-            
+
             const isHot = document.getElementById('quickAddIsHotCheckbox').checked;
 
             try {
                 const newVideoRef = push(ref(db, 'videos'));
                 await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, createdAt: Date.now() });
-                
+
                 const existingEpisodes = window.videos.filter(v => v.series === series);
                 for (let item of existingEpisodes) {
                     if (item.isHot !== isHot) {
@@ -2254,10 +3223,10 @@
 
         function renderVideos() {
             const grid = document.getElementById('videoGrid');
-            if(!grid) return;
+            if (!grid) return;
 
             let filtered = window.videos;
-            
+
             if (window.currentCategory !== 'all') {
                 filtered = filtered.filter(v => v.category === window.currentCategory);
             }
@@ -2291,7 +3260,7 @@
 
             if (window.shuffledBottom70Order && window.shuffledBottom70Order.length > 0) {
                 const refreshTime = window.shuffledBottom70Timestamp || 0;
-                
+
                 let newlyAddedSeries = normalSeries.filter(s => s.createdAt > refreshTime);
                 newlyAddedSeries.sort((a, b) => b.createdAt - a.createdAt);
 
@@ -2299,7 +3268,7 @@
                 existingSeries.sort((a, b) => {
                     let indexA = window.shuffledBottom70Order.indexOf(a.series);
                     let indexB = window.shuffledBottom70Order.indexOf(b.series);
-                    
+
                     if (indexA !== -1 && indexB !== -1) return indexA - indexB;
                     if (indexA !== -1) return -1;
                     if (indexB !== -1) return 1;
@@ -2313,7 +3282,7 @@
 
             seriesList = [...hotSeries, ...normalSeries];
 
-            if(seriesList.length === 0) {
+            if (seriesList.length === 0) {
                 grid.innerHTML = `<p style="color: #666; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">គ្មានវីដេអូរឿងទេ</p>`;
                 return;
             }
@@ -2349,13 +3318,13 @@
             }).join('');
         }
 
-        window.handleSearchInput = function() {
+        window.handleSearchInput = function () {
             const input = document.getElementById('searchInput');
             const dropdown = document.getElementById('searchSuggestionsDropdown');
-            if(!input || !dropdown) return;
+            if (!input || !dropdown) return;
 
             const query = input.value.toLowerCase().trim();
-            if(query === '') {
+            if (query === '') {
                 dropdown.classList.add('hidden');
                 dropdown.innerHTML = '';
                 return;
@@ -2363,7 +3332,7 @@
 
             const seriesMap = {};
             window.videos.forEach(v => {
-                if(!seriesMap[v.series]) {
+                if (!seriesMap[v.series]) {
                     seriesMap[v.series] = { series: v.series, imageUrl: v.imageUrl };
                 }
             });
@@ -2371,7 +3340,7 @@
             const allSeries = Object.values(seriesMap);
             const matched = allSeries.filter(s => s.series.toLowerCase().includes(query));
 
-            if(matched.length === 0) {
+            if (matched.length === 0) {
                 dropdown.innerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #888; text-align: center;">រកមិនឃើញរឿងដែលត្រូវគ្នា</div>`;
                 dropdown.classList.remove('hidden');
                 return;
@@ -2387,20 +3356,20 @@
             dropdown.classList.remove('hidden');
         }
 
-        window.selectSuggestion = function(seriesName) {
+        window.selectSuggestion = function (seriesName) {
             document.getElementById('searchInput').value = "";
             document.getElementById('searchSuggestionsDropdown').classList.add('hidden');
             openSeriesModal(seriesName);
         }
 
-        window.openSeriesModal = function(seriesName, resetPlay = true) {
+        window.openSeriesModal = function (seriesName, resetPlay = true) {
             if (window.siteMaintenanceStatus.isClosed && !isUserAdmin()) {
                 alert("វេបសាយកំពុងតែត្រូវបានសម្រួល/ជួសជុល សូមរង់ចាំបន្តិច!");
                 return;
             }
 
             const sEpisodes = window.videos.filter(v => v.series === seriesName);
-            if(sEpisodes.length === 0) return;
+            if (sEpisodes.length === 0) return;
 
             sEpisodes.sort((a, b) => {
                 const numA = parseInt(a.ep.replace(/[^0-9]/g, '')) || 0;
@@ -2416,7 +3385,7 @@
             document.getElementById('seriesModalCategoryTop').innerText = `${firstEp.type || 'រឿងភាគ'} | ${firstEp.category || 'ស្នេហា'}`;
             document.getElementById('seriesModalTitle').innerText = seriesName;
             document.getElementById('seriesModalCategory').innerText = `ប្រភេទ: ${firstEp.type || 'រឿងភាគ'} (${firstEp.category || 'ស្នេហា'})`;
-            
+
             const adminManageBox = document.getElementById('seriesAdminManageBtnBox');
             if (isUserAdmin()) {
                 adminManageBox.innerHTML = `<button onclick="toggleAdminModal(); switchAdminTab('episodes');" style="background-color: #2563eb; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; cursor: pointer;"><i class="fa-solid fa-pen-to-square"></i> គ្រប់គ្រងភាគទាំងអស់</button>`;
@@ -2465,9 +3434,9 @@
             document.body.style.overflow = 'hidden';
         }
 
-        window.openQuickAddEpModal = function(seriesName) {
+        window.openQuickAddEpModal = function (seriesName) {
             const sEpisodes = window.videos.filter(v => v.series === seriesName);
-            if(sEpisodes.length === 0) return;
+            if (sEpisodes.length === 0) return;
             const refEp = sEpisodes[0];
 
             document.getElementById('quickAddSeriesTitle').value = refEp.series;
@@ -2475,7 +3444,7 @@
             document.getElementById('quickAddVideoType').value = refEp.type || 'រឿងភាគ';
             document.getElementById('quickAddVideoCategory').value = refEp.category || 'ស្នេហា';
             document.getElementById('quickAddImageUrl').value = refEp.imageUrl || '';
-            
+
             const isCurrentlyHot = sEpisodes.some(ep => ep.isHot === true);
             document.getElementById('quickAddIsHotCheckbox').checked = isCurrentlyHot;
 
@@ -2487,29 +3456,285 @@
             document.getElementById('quickAddEpModal').classList.remove('hidden');
         }
 
-        window.closeQuickAddEpModal = function() {
+        window.closeQuickAddEpModal = function () {
             document.getElementById('quickAddEpModal').classList.add('hidden');
         }
 
-        window.closeSeriesModal = function() {
+        // --- Protected Video Player & Anti-Download Controls ---
+        let currentVideoBlobUrl = null;
+        let currentVideoFetchController = null;
+        let controlsHideTimer = null;
+        let activeVideoUrl = '';
+
+        function isEmbedIframeUrl(url) {
+            if (!url) return false;
+            return /(youtube\.com|youtu\.be|drive\.google\.com|ok\.ru|vimeo\.com|dailymotion\.com|facebook\.com|tiktok\.com|mediadelivery\.net|\/embed\/|\/preview(\?|$|#))/i.test(url);
+        }
+
+        function formatVideoTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '00:00';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = Math.floor(sec % 60);
+            const mm = String(m).padStart(2, '0');
+            const ss = String(s).padStart(2, '0');
+            return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+        }
+
+        function setCustomPlayerVisible(visible) {
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            const shieldEl = document.getElementById('videoTouchShield');
+            const controlsEl = document.getElementById('customVideoControls');
+            if (videoEl) videoEl.classList.toggle('hidden', !visible);
+            if (shieldEl) shieldEl.classList.toggle('hidden', !visible);
+            if (controlsEl) {
+                controlsEl.classList.toggle('hidden', !visible);
+                controlsEl.classList.remove('controls-hidden');
+            }
+        }
+
+        function showCustomControlsTemporarily() {
+            const controlsEl = document.getElementById('customVideoControls');
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            if (!controlsEl) return;
+            controlsEl.classList.remove('controls-hidden');
+            clearTimeout(controlsHideTimer);
+            if (videoEl && !videoEl.paused) {
+                controlsHideTimer = setTimeout(() => {
+                    controlsEl.classList.add('controls-hidden');
+                }, 3000);
+            }
+        }
+
+        function updatePlayPauseUI() {
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            const playPauseBtn = document.getElementById('vcPlayPauseBtn');
+            const centerBtn = document.getElementById('centerPlayBtn');
+            if (!videoEl) return;
+            const isPaused = videoEl.paused;
+            if (playPauseBtn) {
+                playPauseBtn.innerHTML = isPaused
+                    ? '<i class="fa-solid fa-play"></i>'
+                    : '<i class="fa-solid fa-pause"></i>';
+            }
+            if (centerBtn) {
+                centerBtn.style.opacity = isPaused ? '1' : '0';
+            }
+            if (isPaused) {
+                const controlsEl = document.getElementById('customVideoControls');
+                if (controlsEl) controlsEl.classList.remove('controls-hidden');
+                clearTimeout(controlsHideTimer);
+            } else {
+                showCustomControlsTemporarily();
+            }
+        }
+
+        function cleanupProtectedVideo() {
+            if (currentVideoFetchController) {
+                currentVideoFetchController.abort();
+                currentVideoFetchController = null;
+            }
+            clearTimeout(controlsHideTimer);
+            activeVideoUrl = '';
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            const loaderEl = document.getElementById('videoBlobLoader');
+            const seekBar = document.getElementById('videoSeekBar');
+            const timeDisplay = document.getElementById('vcTimeDisplay');
+            if (loaderEl) loaderEl.classList.add('hidden');
+            if (seekBar) seekBar.value = 0;
+            if (timeDisplay) timeDisplay.textContent = '00:00 / 00:00';
+            if (videoEl) {
+                videoEl.pause();
+                videoEl.removeAttribute('src');
+                videoEl.load();
+            }
+            if (currentVideoBlobUrl) {
+                URL.revokeObjectURL(currentVideoBlobUrl);
+                currentVideoBlobUrl = null;
+            }
+            updatePlayPauseUI();
+        }
+
+        function loadProtectedStream(videoUrl) {
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            const loaderEl = document.getElementById('videoBlobLoader');
+            if (!videoEl) return;
+
+            cleanupProtectedVideo();
+            activeVideoUrl = videoUrl;
+            if (loaderEl) loaderEl.classList.remove('hidden');
+
+            videoEl.src = videoUrl;
+            videoEl.load();
+            videoEl.play().catch(() => { });
+            updatePlayPauseUI();
+        }
+
+        (function initVideoDownloadProtection() {
+            const playerContainer = document.getElementById('seriesPlayerContainer');
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            const shieldEl = document.getElementById('videoTouchShield');
+            const controlsEl = document.getElementById('customVideoControls');
+            const loaderEl = document.getElementById('videoBlobLoader');
+            const playPauseBtn = document.getElementById('vcPlayPauseBtn');
+            const muteBtn = document.getElementById('vcMuteBtn');
+            const seekBar = document.getElementById('videoSeekBar');
+            const timeDisplay = document.getElementById('vcTimeDisplay');
+            const fullscreenBtn = document.getElementById('vcFullscreenBtn');
+
+            [playerContainer, videoEl, shieldEl, controlsEl].forEach((el) => {
+                if (!el) return;
+                // បិទ Context Menu (ចុចកណ្ដុរស្ដាំ ឬ ចុចសង្កត់)
+                el.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    return false;
+                });
+                // បិទការទាញ (Drag) វីដេអូចេញ
+                el.addEventListener('dragstart', (e) => {
+                    e.preventDefault();
+                    return false;
+                });
+            });
+
+            function togglePlayPause() {
+                if (!videoEl) return;
+                if (videoEl.paused) {
+                    videoEl.play().catch(() => { });
+                } else {
+                    videoEl.pause();
+                }
+                updatePlayPauseUI();
+            }
+
+            if (shieldEl) {
+                shieldEl.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    togglePlayPause();
+                });
+            }
+
+            if (playPauseBtn) {
+                playPauseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    togglePlayPause();
+                });
+            }
+
+            if (muteBtn && videoEl) {
+                muteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    videoEl.muted = !videoEl.muted;
+                    muteBtn.innerHTML = videoEl.muted
+                        ? '<i class="fa-solid fa-volume-xmark"></i>'
+                        : '<i class="fa-solid fa-volume-high"></i>';
+                    showCustomControlsTemporarily();
+                });
+            }
+
+            if (seekBar && videoEl) {
+                seekBar.addEventListener('input', (e) => {
+                    e.stopPropagation();
+                    if (videoEl.duration) {
+                        videoEl.currentTime = (parseFloat(seekBar.value) / 100) * videoEl.duration;
+                    }
+                    showCustomControlsTemporarily();
+                });
+            }
+
+            if (fullscreenBtn && playerContainer) {
+                fullscreenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                    if (!fsEl) {
+                        if (playerContainer.requestFullscreen) {
+                            playerContainer.requestFullscreen().catch(() => { });
+                        } else if (playerContainer.webkitRequestFullscreen) {
+                            playerContainer.webkitRequestFullscreen();
+                        }
+                    } else {
+                        if (document.exitFullscreen) {
+                            document.exitFullscreen().catch(() => { });
+                        } else if (document.webkitExitFullscreen) {
+                            document.webkitExitFullscreen();
+                        }
+                    }
+                    showCustomControlsTemporarily();
+                });
+            }
+
+            if (videoEl) {
+                videoEl.addEventListener('play', updatePlayPauseUI);
+                videoEl.addEventListener('pause', updatePlayPauseUI);
+                videoEl.addEventListener('ended', updatePlayPauseUI);
+                videoEl.addEventListener('canplay', () => {
+                    if (loaderEl) loaderEl.classList.add('hidden');
+                });
+                videoEl.addEventListener('waiting', () => {
+                    if (activeVideoUrl && loaderEl) loaderEl.classList.remove('hidden');
+                });
+                videoEl.addEventListener('playing', () => {
+                    if (loaderEl) loaderEl.classList.add('hidden');
+                });
+                videoEl.addEventListener('timeupdate', () => {
+                    if (videoEl.duration && seekBar) {
+                        seekBar.value = (videoEl.currentTime / videoEl.duration) * 100;
+                    }
+                    if (timeDisplay) {
+                        timeDisplay.textContent = `${formatVideoTime(videoEl.currentTime)} / ${formatVideoTime(videoEl.duration)}`;
+                    }
+                });
+                videoEl.addEventListener('loadedmetadata', () => {
+                    if (loaderEl) loaderEl.classList.add('hidden');
+                    if (timeDisplay) {
+                        timeDisplay.textContent = `${formatVideoTime(0)} / ${formatVideoTime(videoEl.duration)}`;
+                    }
+                });
+                // ប្រសិនបើលីងមិនមែនជាឯកសារវីដេអូផ្ទាល់ (ជា Embed Page) ឱ្យប្ដូរទៅ iframe ដោយស្វ័យប្រវត្តិ
+                videoEl.addEventListener('error', () => {
+                    if (!activeVideoUrl) return;
+                    const fallbackUrl = activeVideoUrl;
+                    cleanupProtectedVideo();
+                    setCustomPlayerVisible(false);
+                    const iframe = document.getElementById('seriesPlayerFrame');
+                    if (iframe) {
+                        iframe.style.display = 'block';
+                        iframe.src = fallbackUrl;
+                    }
+                });
+            }
+
+            // បិទផ្លូវកាត់ Ctrl+S ដើម្បីកុំឱ្យ Save ទំព័រ/វីដេអូ
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                }
+            });
+
+            // សម្អាត Blob URL ពេលបិទទំព័រ
+            window.addEventListener('beforeunload', cleanupProtectedVideo);
+        })();
+
+        window.closeSeriesModal = function () {
             document.getElementById('seriesModal').classList.add('hidden');
             document.getElementById('seriesPlayerFrame').src = "";
+            cleanupProtectedVideo();
+            setCustomPlayerVisible(false);
             document.body.style.overflow = '';
             updateUserActivityStatus("");
         }
 
-        window.playEpisode = function(id) {
+        window.playEpisode = function (id) {
             if (window.siteMaintenanceStatus.isClosed && !isUserAdmin()) {
                 alert("វេបសាយកំពុងតែត្រូវបានសម្រួល/ជួសជុល សូមរង់ចាំបន្តិច!");
                 return;
             }
 
             const v = window.videos.find(item => item.id === id);
-            if(!v) return;
+            if (!v) return;
 
             document.querySelectorAll('.episode-thumb-card').forEach(b => b.classList.remove('active-ep'));
             const activeCard = document.getElementById(`ep_card_${id}`);
-            if(activeCard) activeCard.classList.add('active-ep');
+            if (activeCard) activeCard.classList.add('active-ep');
 
             const iframe = document.getElementById('seriesPlayerFrame');
             const lockedMsg = document.getElementById('vipLockedMessage');
@@ -2518,39 +3743,51 @@
             const isEpFree = v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ';
             const hasVipAccess = isUserVip() || isFreeSeries || isEpFree;
 
-            if(!isEpFree && !hasVipAccess && v.accessType === 'vip') {
+            if (!isEpFree && !hasVipAccess && v.accessType === 'vip') {
                 iframe.src = "";
                 iframe.style.display = "none";
+                cleanupProtectedVideo();
+                setCustomPlayerVisible(false);
                 lockedMsg.classList.remove('hidden');
                 lockedMsg.style.display = "flex";
                 updateUserActivityStatus(`មើលមិនទាន់បាន (ទាមទារ VIP): ${v.series}`);
             } else {
-                iframe.style.display = "block";
                 lockedMsg.classList.add('hidden');
                 lockedMsg.style.display = "none";
-                iframe.src = v.videoUrl;
+
+                if (isEmbedIframeUrl(v.videoUrl)) {
+                    cleanupProtectedVideo();
+                    setCustomPlayerVisible(false);
+                    iframe.style.display = "block";
+                    iframe.src = v.videoUrl;
+                } else {
+                    iframe.src = "";
+                    iframe.style.display = "none";
+                    setCustomPlayerVisible(true);
+                    loadProtectedStream(v.videoUrl);
+                }
 
                 recordWatchHistory(v.series, v.ep);
             }
         }
 
-        window.deleteSeries = async function(seriesName) {
-            if(confirm(`តើអ្នកពិតជាចង់លុបរឿងដុំ "${seriesName}" ទាំងមូលមែនទេ?`)) {
+        window.deleteSeries = async function (seriesName) {
+            if (confirm(`តើអ្នកពិតជាចង់លុបរឿងដុំ "${seriesName}" ទាំងមូលមែនទេ?`)) {
                 try {
                     const toDelete = window.videos.filter(v => v.series === seriesName);
                     for (let ep of toDelete) {
                         await remove(ref(db, 'videos/' + ep.id));
                     }
                     alert("បានលុបរឿងជោគជ័យ!");
-                } catch(err) {
+                } catch (err) {
                     alert("កំហុស៖ " + err.message);
                 }
             }
         }
 
-        window.openEditModal = function(id) {
+        window.openEditModal = function (id) {
             const v = window.videos.find(item => item.id === id);
-            if(!v) return;
+            if (!v) return;
             document.getElementById('editId').value = v.id;
             document.getElementById('editSeriesTitle').value = v.series;
             document.getElementById('editEpTitle').value = v.ep;
@@ -2558,17 +3795,17 @@
             document.getElementById('editCategory').value = v.category || 'ស្នេហា';
             document.getElementById('editVideoUrl').value = v.videoUrl;
             document.getElementById('editImageUrl').value = v.imageUrl;
-            
+
             const accessVal = (v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'free' : 'vip';
             document.getElementById('editAccessType').value = accessVal;
-            
+
             document.getElementById('editIsHot').checked = v.isHot || false;
             document.getElementById('editVideoModal').classList.remove('hidden');
         }
 
-        window.closeEditModal = function() { document.getElementById('editVideoModal').classList.add('hidden'); }
+        window.closeEditModal = function () { document.getElementById('editVideoModal').classList.add('hidden'); }
 
-        window.saveEditedVideo = async function(e) {
+        window.saveEditedVideo = async function (e) {
             e.preventDefault();
             const id = document.getElementById('editId').value;
             const category = document.getElementById('editCategory').value;
@@ -2596,7 +3833,7 @@
                     openSeriesModal(currentSeriesTitle, false);
                 }
                 alert("បានកែសម្រួលវីដេអូរឿងជោគជ័យ!");
-            } catch(err) {
+            } catch (err) {
                 alert("កំហុស៖ " + err.message);
             }
         }
@@ -2611,7 +3848,7 @@
             `).join('');
         }
 
-        window.saveVipSettings = function(e) {
+        window.saveVipSettings = function (e) {
             e.preventDefault();
             vipPlans.forEach((plan, index) => {
                 plan.name = document.getElementById(`vipName_${index}`).value;
@@ -2623,4 +3860,5 @@
         }
     </script>
 </body>
+
 </html>
