@@ -869,6 +869,85 @@
             white-space: nowrap;
         }
 
+        .vc-speed-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .vc-speed-btn {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            min-width: 38px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .vc-speed-btn:hover,
+        .vc-speed-btn.speed-active {
+            background: rgba(229, 9, 20, 0.85);
+            color: #ffffff;
+        }
+
+        .vc-speed-menu {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            background: rgba(18, 18, 18, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 4px;
+            min-width: 82px;
+            max-height: 155px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+            z-index: 15;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .vc-speed-menu.hidden {
+            display: none !important;
+        }
+
+        .vc-speed-option {
+            background: transparent;
+            border: none;
+            color: #e5e7eb;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .vc-speed-option:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .vc-speed-option.active {
+            background: #E50914;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        @media (max-width: 400px) {
+            .video-controls-left,
+            .video-controls-right {
+                gap: 6px;
+            }
+        }
+
         .video-blob-loader {
             position: absolute;
             inset: 0;
@@ -1506,6 +1585,19 @@
                                 <span id="vcTimeDisplay" class="vc-time">00:00 / 00:00</span>
                             </div>
                             <div class="video-controls-right">
+                                <div class="vc-speed-wrap" id="vcSpeedWrap">
+                                    <button type="button" id="vcSpeedBtn" class="vc-btn vc-speed-btn" title="ល្បឿនវីដេអូ">1x</button>
+                                    <div id="vcSpeedMenu" class="vc-speed-menu hidden">
+                                        <button type="button" class="vc-speed-option" data-speed="0.25">0.25x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="0.5">0.5x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="0.75">0.75x</button>
+                                        <button type="button" class="vc-speed-option active" data-speed="1">1x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="1.25">1.25x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="1.5">1.5x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="1.75">1.75x</button>
+                                        <button type="button" class="vc-speed-option" data-speed="2">2x</button>
+                                    </div>
+                                </div>
                                 <button type="button" id="vcFullscreenBtn" class="vc-btn" style="padding: 6px 10px; font-size: 1.1rem;" title="ពេញអេក្រង់ / ផ្ដេក">
                                     <i class="fa-solid fa-expand"></i>
                                 </button>
@@ -2332,6 +2424,36 @@
             });
         }
 
+        async function autoUpdateBannerOnPost(newImageUrl) {
+            const cleanUrl = (newImageUrl || '').trim();
+            if (!cleanUrl) return;
+
+            const currentBanners = Array.isArray(window.bannerImages)
+                ? window.bannerImages.filter(u => typeof u === 'string' && u.trim() !== '')
+                : [];
+            const maxSlots = Math.max(3, Math.min(8, currentBanners.length || 3));
+
+            // ដាក់រូបថ្មីនៅខាងមុខគេ ហើយដករូបចាស់ជាងគេ ១ ចេញតាមលំដាប់ (ការពារកុំឱ្យមានរូបជាន់គ្នា)
+            const filtered = currentBanners.filter(u => u.trim() !== cleanUrl);
+            const updatedBanners = [cleanUrl, ...filtered].slice(0, maxSlots);
+
+            window.bannerImages = updatedBanners;
+            localStorage.setItem('dekmerl_banners', JSON.stringify(updatedBanners));
+            renderBanners();
+
+            const slides = document.getElementById('carouselSlides');
+            if (slides) {
+                window.currentBannerSlide = 0;
+                slides.style.transform = 'translateX(0%)';
+            }
+
+            try {
+                await set(ref(db, 'banners'), updatedBanners);
+            } catch (err) {
+                console.error('Auto banner update error:', err);
+            }
+        }
+
         async function checkVipExpiryBackground() {
             if (!window.dbUsersList) return;
             const now = Date.now();
@@ -2377,18 +2499,22 @@
             listenToBottom70Refresh();
             checkVipExpiryBackground();
             setInterval(checkVipExpiryBackground, 30000);
+            setInterval(() => {
+                expireOldHotVideos();
+                renderVideos();
+            }, 60000);
 
             setInterval(() => {
                 updateUserActivityStatus();
             }, 60000);
 
             const slides = document.getElementById('carouselSlides');
-            let currentSlide = 0;
+            window.currentBannerSlide = 0;
             if (slides) {
                 setInterval(() => {
                     if (window.bannerImages.length > 0) {
-                        currentSlide = (currentSlide + 1) % window.bannerImages.length;
-                        slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+                        window.currentBannerSlide = (window.currentBannerSlide + 1) % window.bannerImages.length;
+                        slides.style.transform = `translateX(-${window.currentBannerSlide * 100}%)`;
                     }
                 }, 5000);
             }
@@ -2913,7 +3039,7 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem;">
                     <div>
                         <span style="color: #fff; font-weight: bold;">${v.series}</span> - <span style="color: #facc15;">${v.ep}</span>
-                        <div style="color: #888; font-size: 0.65rem;">ប្រភេទ: ${v.type || 'រឿងភាគ'} | មើល: ${(v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'FREE' : 'VIP'} ${v.isHot ? '| 🔥 HOT' : ''}</div>
+                        <div style="color: #888; font-size: 0.65rem;">ប្រភេទ: ${v.type || 'រឿងភាគ'} | មើល: ${(v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'FREE' : 'VIP'} ${isVideoHotActive(v) ? '| 🔥 HOT' : ''}</div>
                     </div>
                     <div style="display: flex; gap: 6px;">
                         <button onclick="openEditModal('${v.id}')" style="background-color: #2563eb; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.65rem; cursor: pointer;">✏️ កែ</button>
@@ -3131,6 +3257,28 @@
             alert(`បានដកសិទ្ធិ VIP របស់ ${user} រួចរាល់!`);
         }
 
+        const HOT_DURATION_MS = 24 * 60 * 60 * 1000;
+
+        function isVideoHotActive(v, now = Date.now()) {
+            if (!v || !v.isHot) return false;
+            const hotStart = Number(v.hotSetAt || v.createdAt || 0);
+            if (hotStart <= 0) return false;
+            return (now - hotStart) < HOT_DURATION_MS;
+        }
+
+        async function expireOldHotVideos() {
+            if (!Array.isArray(window.videos) || window.videos.length === 0) return;
+            const now = Date.now();
+            const expiredHot = window.videos.filter(v => v.isHot === true && !isVideoHotActive(v, now));
+            for (const v of expiredHot) {
+                v.isHot = false;
+                v.hotSetAt = null;
+                try {
+                    await update(ref(db, 'videos/' + v.id), { isHot: false, hotSetAt: null });
+                } catch (err) { }
+            }
+        }
+
         function listenToVideos() {
             const videosRef = ref(db, 'videos');
             onValue(videosRef, (snapshot) => {
@@ -3141,6 +3289,7 @@
                         window.videos.push({ id: key, ...data[key] });
                     });
                 }
+                expireOldHotVideos();
                 renderVideos();
 
                 const openModalSeries = document.getElementById('seriesModalTitle').innerText;
@@ -3165,11 +3314,11 @@
                 if (!seriesMap[v.series]) {
                     seriesMap[v.series] = {
                         series: v.series,
-                        isHot: v.isHot || false,
+                        isHot: isVideoHotActive(v),
                         createdAt: v.createdAt || 0
                     };
                 }
-                if (v.isHot) seriesMap[v.series].isHot = true;
+                if (isVideoHotActive(v)) seriesMap[v.series].isHot = true;
                 if ((v.createdAt || 0) > seriesMap[v.series].createdAt) {
                     seriesMap[v.series].createdAt = v.createdAt;
                 }
@@ -3224,14 +3373,16 @@
             const isHot = document.getElementById('isHot').checked;
 
             try {
+                const now = Date.now();
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, createdAt: Date.now() });
+                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, hotSetAt: isHot ? now : null, createdAt: now });
 
+                await autoUpdateBannerOnPost(imageUrl);
                 sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
 
                 document.getElementById('uploadForm').reset();
                 toggleAdminModal();
-                alert("បង្ហោះវីដេអូរឿងទៅកាន់ Database និង Telegram ជោគជ័យ!");
+                alert("បង្ហោះវីដេអូរឿង ធ្វើបច្ចុប្បន្នភាព Banner និងផ្ញើទៅ Telegram ជោគជ័យ!");
             } catch (err) {
                 alert("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message);
             }
@@ -3251,16 +3402,18 @@
             const isHot = document.getElementById('quickAddIsHotCheckbox').checked;
 
             try {
+                const now = Date.now();
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, createdAt: Date.now() });
+                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, hotSetAt: isHot ? now : null, createdAt: now });
 
                 const existingEpisodes = window.videos.filter(v => v.series === series);
                 for (let item of existingEpisodes) {
-                    if (item.isHot !== isHot) {
-                        await update(ref(db, 'videos/' + item.id), { isHot: isHot });
+                    if (isHot || item.isHot) {
+                        await update(ref(db, 'videos/' + item.id), { isHot: isHot, hotSetAt: isHot ? now : null });
                     }
                 }
 
+                await autoUpdateBannerOnPost(imageUrl);
                 sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
 
                 closeQuickAddEpModal();
@@ -3288,12 +3441,12 @@
                         imageUrl: v.imageUrl,
                         type: v.type || 'រឿងភាគ',
                         category: v.category || 'ស្នេហា',
-                        isHot: v.isHot || false,
+                        isHot: isVideoHotActive(v),
                         createdAt: v.createdAt || 0,
                         episodes: []
                     };
                 }
-                if (v.isHot) seriesMap[v.series].isHot = true;
+                if (isVideoHotActive(v)) seriesMap[v.series].isHot = true;
                 if ((v.createdAt || 0) > seriesMap[v.series].createdAt) {
                     seriesMap[v.series].createdAt = v.createdAt;
                 }
@@ -3494,7 +3647,7 @@
             document.getElementById('quickAddVideoCategory').value = refEp.category || 'ស្នេហា';
             document.getElementById('quickAddImageUrl').value = refEp.imageUrl || '';
 
-            const isCurrentlyHot = sEpisodes.some(ep => ep.isHot === true);
+            const isCurrentlyHot = sEpisodes.some(ep => isVideoHotActive(ep));
             document.getElementById('quickAddIsHotCheckbox').checked = isCurrentlyHot;
 
             const lastEpNum = sEpisodes.length + 1;
@@ -3514,6 +3667,30 @@
         let currentVideoFetchController = null;
         let controlsHideTimer = null;
         let activeVideoUrl = '';
+        let currentPlaybackRate = 1;
+
+        function closeSpeedMenu() {
+            const speedMenu = document.getElementById('vcSpeedMenu');
+            if (speedMenu) speedMenu.classList.add('hidden');
+        }
+
+        function applyPlaybackRate(rate) {
+            const parsed = parseFloat(rate);
+            const safeRate = (isFinite(parsed) && parsed > 0) ? parsed : 1;
+            currentPlaybackRate = safeRate;
+            const videoEl = document.getElementById('seriesPlayerVideo');
+            if (videoEl) {
+                videoEl.playbackRate = safeRate;
+            }
+            const speedBtn = document.getElementById('vcSpeedBtn');
+            if (speedBtn) {
+                speedBtn.textContent = `${safeRate}x`;
+                speedBtn.classList.toggle('speed-active', safeRate !== 1);
+            }
+            document.querySelectorAll('#vcSpeedMenu .vc-speed-option').forEach((opt) => {
+                opt.classList.toggle('active', parseFloat(opt.dataset.speed) === safeRate);
+            });
+        }
 
         function isEmbedIframeUrl(url) {
             if (!url) return false;
@@ -3545,11 +3722,14 @@
         function showCustomControlsTemporarily() {
             const controlsEl = document.getElementById('customVideoControls');
             const videoEl = document.getElementById('seriesPlayerVideo');
+            const speedMenu = document.getElementById('vcSpeedMenu');
             if (!controlsEl) return;
             controlsEl.classList.remove('controls-hidden');
             clearTimeout(controlsHideTimer);
-            if (videoEl && !videoEl.paused) {
+            const isSpeedMenuOpen = speedMenu && !speedMenu.classList.contains('hidden');
+            if (videoEl && !videoEl.paused && !isSpeedMenuOpen) {
                 controlsHideTimer = setTimeout(() => {
+                    closeSpeedMenu();
                     controlsEl.classList.add('controls-hidden');
                 }, 3000);
             }
@@ -3584,6 +3764,7 @@
                 currentVideoFetchController = null;
             }
             clearTimeout(controlsHideTimer);
+            closeSpeedMenu();
             activeVideoUrl = '';
             const videoEl = document.getElementById('seriesPlayerVideo');
             const loaderEl = document.getElementById('videoBlobLoader');
@@ -3615,6 +3796,7 @@
 
             videoEl.src = videoUrl;
             videoEl.load();
+            videoEl.playbackRate = currentPlaybackRate;
             videoEl.play().catch(() => { });
             updatePlayPauseUI();
         }
@@ -3631,6 +3813,9 @@
             const muteBtn = document.getElementById('vcMuteBtn');
             const seekBar = document.getElementById('videoSeekBar');
             const timeDisplay = document.getElementById('vcTimeDisplay');
+            const speedWrap = document.getElementById('vcSpeedWrap');
+            const speedBtn = document.getElementById('vcSpeedBtn');
+            const speedMenu = document.getElementById('vcSpeedMenu');
             const fullscreenBtn = document.getElementById('vcFullscreenBtn');
             const skipBadgeLeft = document.getElementById('skipFeedbackLeft');
             const skipBadgeRight = document.getElementById('skipFeedbackRight');
@@ -3681,6 +3866,11 @@
                 let singleTapTimer = null;
                 shieldEl.addEventListener('click', (e) => {
                     e.preventDefault();
+                    if (speedMenu && !speedMenu.classList.contains('hidden')) {
+                        closeSpeedMenu();
+                        showCustomControlsTemporarily();
+                        return;
+                    }
                     const now = Date.now();
                     const rect = shieldEl.getBoundingClientRect();
                     const clickX = e.clientX - rect.left;
@@ -3743,6 +3933,30 @@
                         videoEl.currentTime = (parseFloat(seekBar.value) / 100) * videoEl.duration;
                     }
                     showCustomControlsTemporarily();
+                });
+            }
+
+            if (speedBtn && speedMenu) {
+                speedBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    speedMenu.classList.toggle('hidden');
+                    showCustomControlsTemporarily();
+                });
+
+                speedMenu.querySelectorAll('.vc-speed-option').forEach((opt) => {
+                    opt.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        applyPlaybackRate(opt.dataset.speed);
+                        closeSpeedMenu();
+                        showCustomControlsTemporarily();
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (speedWrap && !speedWrap.contains(e.target) && !speedMenu.classList.contains('hidden')) {
+                        closeSpeedMenu();
+                        showCustomControlsTemporarily();
+                    }
                 });
             }
 
@@ -3829,6 +4043,9 @@
                 });
                 videoEl.addEventListener('playing', () => {
                     if (loaderEl) loaderEl.classList.add('hidden');
+                    if (videoEl.playbackRate !== currentPlaybackRate) {
+                        videoEl.playbackRate = currentPlaybackRate;
+                    }
                 });
                 videoEl.addEventListener('timeupdate', () => {
                     if (videoEl.duration && seekBar) {
@@ -3840,6 +4057,7 @@
                 });
                 videoEl.addEventListener('loadedmetadata', () => {
                     if (loaderEl) loaderEl.classList.add('hidden');
+                    videoEl.playbackRate = currentPlaybackRate;
                     if (timeDisplay) {
                         timeDisplay.textContent = `${formatVideoTime(0)} / ${formatVideoTime(videoEl.duration)}`;
                     }
@@ -3956,7 +4174,7 @@
             const accessVal = (v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'free' : 'vip';
             document.getElementById('editAccessType').value = accessVal;
 
-            document.getElementById('editIsHot').checked = v.isHot || false;
+            document.getElementById('editIsHot').checked = isVideoHotActive(v);
             document.getElementById('editVideoModal').classList.remove('hidden');
         }
 
@@ -3965,10 +4183,18 @@
         window.saveEditedVideo = async function (e) {
             e.preventDefault();
             const id = document.getElementById('editId').value;
+            const existingVideo = window.videos.find(item => item.id === id);
             const category = document.getElementById('editCategory').value;
             let accessType = document.getElementById('editAccessType').value;
             if (category === 'រឿងឥតគិតថ្លៃ') {
                 accessType = 'free';
+            }
+
+            const newIsHot = document.getElementById('editIsHot').checked;
+            const wasActiveHot = isVideoHotActive(existingVideo);
+            let hotSetAtVal = null;
+            if (newIsHot) {
+                hotSetAtVal = wasActiveHot ? Number(existingVideo.hotSetAt || existingVideo.createdAt || Date.now()) : Date.now();
             }
 
             const updatedData = {
@@ -3979,7 +4205,8 @@
                 videoUrl: document.getElementById('editVideoUrl').value.trim(),
                 imageUrl: document.getElementById('editImageUrl').value.trim(),
                 accessType: accessType,
-                isHot: document.getElementById('editIsHot').checked
+                isHot: newIsHot,
+                hotSetAt: hotSetAtVal
             };
             try {
                 await update(ref(db, 'videos/' + id), updatedData);
