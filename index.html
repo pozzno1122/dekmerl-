@@ -573,6 +573,23 @@
             font-weight: 700;
         }
 
+        .badge-scheduled {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background-color: rgba(37, 99, 235, 0.92);
+            color: #ffffff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.58rem;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+            max-width: calc(100% - 8px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .video-details {
             padding: 8px 10px;
             flex: 1;
@@ -1669,6 +1686,11 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label>⏰ កំណត់ម៉ោងផុស (ទុកទទេ = ផុសភ្លាមៗ)</label>
+                    <input type="datetime-local" id="quickAddPublishAt" class="form-control">
+                </div>
+
                 <div class="form-group"
                     style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #121212; padding: 10px 12px; border-radius: 8px; border: 1px solid #333;">
                     <input type="checkbox" id="quickAddIsHotCheckbox"
@@ -1806,6 +1828,11 @@
                             <option value="free">ឥតគិតថ្លៃ (Free)</option>
                             <option value="vip">សម្រាប់ VIP (VIP Only)</option>
                         </select></div>
+
+                    <div class="form-group">
+                        <label>⏰ កំណត់ម៉ោងផុស (ទុកទទេ = ផុសភ្លាមៗ)</label>
+                        <input type="datetime-local" id="publishAtInput" class="form-control">
+                    </div>
 
                     <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
                         <input type="checkbox" id="isHot"
@@ -2005,6 +2032,10 @@
                         <option value="vip">សម្រាប់ VIP (VIP Only)</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label>⏰ កំណត់ម៉ោងផុស (ទុកទទេ = ផុសភ្លាមៗ)</label>
+                    <input type="datetime-local" id="editPublishAt" class="form-control">
+                </div>
                 <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
                     <input type="checkbox" id="editIsHot"
                         style="width: 18px; height: 18px; accent-color: #E50914; cursor: pointer;">
@@ -2187,14 +2218,52 @@
             }
         }
 
+        function convertToTelegramHtml(textMsg) {
+            return String(textMsg || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
+        }
+
         async function sendTelegramAlert(textMsg, token = botToken, targetChatId = chatId) {
-            try {
-                await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: targetChatId, text: textMsg, parse_mode: 'Markdown' })
-                });
-            } catch (err) { }
+            const url = `https://api.telegram.org/bot${token}/sendMessage`;
+            const htmlText = convertToTelegramHtml(textMsg);
+            const plainText = String(textMsg || '').replace(/\*\*/g, '');
+
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: targetChatId,
+                            text: htmlText,
+                            parse_mode: 'HTML'
+                        })
+                    });
+
+                    if (res.ok) return true;
+
+                    // បើ Telegram បដិសេធ Formatting (400) ផ្ញើជាអក្សរធម្មតាវិញភ្លាមដើម្បីកុំឱ្យបាត់សារ
+                    if (res.status === 400) {
+                        const fallbackRes = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                chat_id: targetChatId,
+                                text: plainText
+                            })
+                        });
+                        if (fallbackRes.ok) return true;
+                    }
+                } catch (err) { }
+
+                if (attempt < 2) {
+                    await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+                }
+            }
+            return false;
         }
 
         async function sendVipTelegramAlert(textMsg) {
@@ -2454,39 +2523,59 @@
             }
         }
 
+        let isCheckingVipExpiry = false;
+
         async function checkVipExpiryBackground() {
-            if (!window.dbUsersList) return;
-            const now = Date.now();
+            if (isCheckingVipExpiry || !window.dbUsersList) return;
+            isCheckingVipExpiry = true;
+            try {
+                const now = Date.now();
 
-            for (let userKey of Object.keys(window.dbUsersList)) {
-                const u = window.dbUsersList[userKey];
-                if (!u || !u.vipExpiry) continue;
+                for (let userKey of Object.keys(window.dbUsersList)) {
+                    const u = window.dbUsersList[userKey];
+                    if (!u || !u.vipExpiry || u.notifiedExpired === true) continue;
 
-                const expiryNum = Number(u.vipExpiry);
-                if (expiryNum > 0 && expiryNum <= now) {
-                    const userRef = ref(db, 'users/' + userKey);
-                    let shouldSendAlert = false;
-                    let expiredAtTime = expiryNum;
+                    const expiryNum = Number(u.vipExpiry);
+                    if (expiryNum > 0 && expiryNum <= now) {
+                        const userRef = ref(db, 'users/' + userKey);
+                        let expiredAtTime = expiryNum;
 
-                    try {
-                        const txResult = await runTransaction(userRef, (currentData) => {
-                            if (!currentData) return currentData;
-                            const currentExpiry = Number(currentData.vipExpiry || 0);
+                        try {
+                            const txResult = await runTransaction(userRef, (currentData) => {
+                                if (!currentData) return;
+                                const currentExpiry = Number(currentData.vipExpiry || 0);
 
-                            if (currentExpiry > 0 && currentExpiry <= Date.now() && currentData.notifiedExpired !== true) {
-                                currentData.vipExpiry = null;
-                                currentData.notifiedExpired = true;
-                                shouldSendAlert = true;
-                                expiredAtTime = currentExpiry;
+                                if (currentExpiry > 0 && currentExpiry <= Date.now() && currentData.notifiedExpired !== true) {
+                                    currentData.vipExpiry = null;
+                                    currentData.notifiedExpired = true;
+                                    expiredAtTime = currentExpiry;
+                                    return currentData;
+                                }
+                                // បោះបង់ Transaction បើមានឧបករណ៍ផ្សេងបានកែរួចហើយ ដើម្បីកុំឱ្យផ្ញើសារជាន់គ្នា
+                                return;
+                            });
+
+                            if (txResult.committed) {
+                                // ប្រើ Atomic Lock តាម userKey + expiredAtTime ដើម្បីធានាថាផ្ញើសារ Telegram តែ ១ ដងគត់
+                                const alertLockRef = ref(db, `expiredVipAlerts/${userKey}_${expiredAtTime}`);
+                                const lockResult = await runTransaction(alertLockRef, (existing) => {
+                                    if (existing) return;
+                                    return {
+                                        username: u.username || userKey,
+                                        expiredAt: expiredAtTime,
+                                        alertedAt: Date.now()
+                                    };
+                                });
+
+                                if (lockResult.committed) {
+                                    await sendExpiredVipTelegramAlert(`⚠️ **សមាជិក VIP បានអស់សុពលភាព!**\n\n👤 អតិថិជន: ${u.username}\n🔻 ស្ថានភាព: បានធ្លាក់មកជាសមាជិកធម្មតាវិញ\n📅 ពេលវាលាផុតកំណត់: ${new Date(expiredAtTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+                                }
                             }
-                            return currentData;
-                        });
-
-                        if (txResult.committed && shouldSendAlert) {
-                            await sendExpiredVipTelegramAlert(`⚠️ **សមាជិក VIP បានអស់សុពលភាព!**\n\n👤 អតិថិជន: ${u.username}\n🔻 ស្ថានភាព: បានធ្លាក់មកជាសមាជិកធម្មតាវិញ\n📅 ពេលវាលាផុតកំណត់: ${new Date(expiredAtTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
-                        }
-                    } catch (e) { }
+                        } catch (e) { }
+                    }
                 }
+            } finally {
+                isCheckingVipExpiry = false;
             }
         }
 
@@ -2500,9 +2589,10 @@
             checkVipExpiryBackground();
             setInterval(checkVipExpiryBackground, 30000);
             setInterval(() => {
+                processDueScheduledVideos();
                 expireOldHotVideos();
                 renderVideos();
-            }, 60000);
+            }, 30000);
 
             setInterval(() => {
                 updateUserActivityStatus();
@@ -3039,7 +3129,7 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem;">
                     <div>
                         <span style="color: #fff; font-weight: bold;">${v.series}</span> - <span style="color: #facc15;">${v.ep}</span>
-                        <div style="color: #888; font-size: 0.65rem;">ប្រភេទ: ${v.type || 'រឿងភាគ'} | មើល: ${(v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'FREE' : 'VIP'} ${isVideoHotActive(v) ? '| 🔥 HOT' : ''}</div>
+                        <div style="color: #888; font-size: 0.65rem;">ប្រភេទ: ${v.type || 'រឿងភាគ'} | មើល: ${(v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'FREE' : 'VIP'} ${isVideoHotActive(v) ? '| 🔥 HOT' : ''}${isVideoScheduledFuture(v) ? ` | <span style="color:#60a5fa;">⏰ ${formatScheduledLabel(v.publishAt)}</span>` : ''}</div>
                     </div>
                     <div style="display: flex; gap: 6px;">
                         <button onclick="openEditModal('${v.id}')" style="background-color: #2563eb; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.65rem; cursor: pointer;">✏️ កែ</button>
@@ -3259,17 +3349,80 @@
 
         const HOT_DURATION_MS = 24 * 60 * 60 * 1000;
 
+        function isVideoScheduledFuture(v, now = Date.now()) {
+            if (!v || !v.publishAt) return false;
+            const pubTime = Number(v.publishAt);
+            return isFinite(pubTime) && pubTime > now;
+        }
+
+        function canUserSeeVideo(v, now = Date.now()) {
+            if (!v) return false;
+            if (isUserAdmin()) return true;
+            return !isVideoScheduledFuture(v, now);
+        }
+
+        function formatDateTimeLocalInput(ts) {
+            if (!ts || !isFinite(Number(ts))) return '';
+            const d = new Date(Number(ts));
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function formatScheduledLabel(ts) {
+            if (!ts || !isFinite(Number(ts))) return '';
+            const d = new Date(Number(ts));
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
         function isVideoHotActive(v, now = Date.now()) {
             if (!v || !v.isHot) return false;
-            const hotStart = Number(v.hotSetAt || v.createdAt || 0);
+            if (isVideoScheduledFuture(v, now)) return true;
+            const hotStart = Number(v.hotSetAt || v.publishAt || v.createdAt || 0);
             if (hotStart <= 0) return false;
             return (now - hotStart) < HOT_DURATION_MS;
+        }
+
+        let isProcessingScheduledVideos = false;
+
+        async function processDueScheduledVideos() {
+            if (isProcessingScheduledVideos || !Array.isArray(window.videos) || window.videos.length === 0) return;
+            isProcessingScheduledVideos = true;
+            try {
+                const now = Date.now();
+                const dueVideos = window.videos.filter(v =>
+                    v.publishAt && Number(v.publishAt) <= now && v.scheduledPublished === false
+                );
+
+                for (const v of dueVideos) {
+                    const videoRef = ref(db, 'videos/' + v.id);
+                    try {
+                        const txResult = await runTransaction(videoRef, (currentData) => {
+                            if (!currentData) return;
+                            const pubTime = Number(currentData.publishAt || 0);
+                            if (pubTime > 0 && pubTime <= Date.now() && currentData.scheduledPublished === false) {
+                                currentData.scheduledPublished = true;
+                                return currentData;
+                            }
+                            return;
+                        });
+
+                        if (txResult.committed) {
+                            v.scheduledPublished = true;
+                            await autoUpdateBannerOnPost(v.imageUrl);
+                            sendMovieTelegramAlert(v.series, v.ep, v.type, v.category, v.videoUrl, v.imageUrl);
+                        }
+                    } catch (err) { }
+                }
+            } finally {
+                isProcessingScheduledVideos = false;
+            }
         }
 
         async function expireOldHotVideos() {
             if (!Array.isArray(window.videos) || window.videos.length === 0) return;
             const now = Date.now();
-            const expiredHot = window.videos.filter(v => v.isHot === true && !isVideoHotActive(v, now));
+            const expiredHot = window.videos.filter(v => v.isHot === true && !isVideoScheduledFuture(v, now) && !isVideoHotActive(v, now));
             for (const v of expiredHot) {
                 v.isHot = false;
                 v.hotSetAt = null;
@@ -3289,6 +3442,7 @@
                         window.videos.push({ id: key, ...data[key] });
                     });
                 }
+                processDueScheduledVideos();
                 expireOldHotVideos();
                 renderVideos();
 
@@ -3371,18 +3525,40 @@
             }
 
             const isHot = document.getElementById('isHot').checked;
+            const publishAtRaw = document.getElementById('publishAtInput')?.value || '';
+            const parsedPublishAt = publishAtRaw ? new Date(publishAtRaw).getTime() : null;
+            const now = Date.now();
+            const isFutureSchedule = parsedPublishAt && isFinite(parsedPublishAt) && parsedPublishAt > now;
+            const publishAt = isFutureSchedule ? parsedPublishAt : null;
 
             try {
-                const now = Date.now();
+                const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, hotSetAt: isHot ? now : null, createdAt: now });
+                await set(newVideoRef, {
+                    series,
+                    ep,
+                    type,
+                    category,
+                    videoUrl,
+                    imageUrl,
+                    accessType,
+                    isHot,
+                    hotSetAt: isHot ? effectiveTime : null,
+                    publishAt: publishAt,
+                    scheduledPublished: isFutureSchedule ? false : true,
+                    createdAt: effectiveTime
+                });
 
-                await autoUpdateBannerOnPost(imageUrl);
-                sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
+                if (!isFutureSchedule) {
+                    await autoUpdateBannerOnPost(imageUrl);
+                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
+                }
 
                 document.getElementById('uploadForm').reset();
                 toggleAdminModal();
-                alert("បង្ហោះវីដេអូរឿង ធ្វើបច្ចុប្បន្នភាព Banner និងផ្ញើទៅ Telegram ជោគជ័យ!");
+                alert(isFutureSchedule
+                    ? `⏰ បានកំណត់ម៉ោងបង្ហោះរឿងជោគជ័យ! នឹងបង្ហាញជូនអ្នកមើលនៅ ${formatScheduledLabel(publishAt)}។`
+                    : "បង្ហោះវីដេអូរឿង ធ្វើបច្ចុប្បន្នភាព Banner និងផ្ញើទៅ Telegram ជោគជ័យ!");
             } catch (err) {
                 alert("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message);
             }
@@ -3400,24 +3576,46 @@
             if (category === 'រឿងឥតគិតថ្លៃ') accessType = 'free';
 
             const isHot = document.getElementById('quickAddIsHotCheckbox').checked;
+            const publishAtRaw = document.getElementById('quickAddPublishAt')?.value || '';
+            const parsedPublishAt = publishAtRaw ? new Date(publishAtRaw).getTime() : null;
+            const now = Date.now();
+            const isFutureSchedule = parsedPublishAt && isFinite(parsedPublishAt) && parsedPublishAt > now;
+            const publishAt = isFutureSchedule ? parsedPublishAt : null;
 
             try {
-                const now = Date.now();
+                const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, { series, ep, type, category, videoUrl, imageUrl, accessType, isHot, hotSetAt: isHot ? now : null, createdAt: now });
+                await set(newVideoRef, {
+                    series,
+                    ep,
+                    type,
+                    category,
+                    videoUrl,
+                    imageUrl,
+                    accessType,
+                    isHot,
+                    hotSetAt: isHot ? effectiveTime : null,
+                    publishAt: publishAt,
+                    scheduledPublished: isFutureSchedule ? false : true,
+                    createdAt: effectiveTime
+                });
 
-                const existingEpisodes = window.videos.filter(v => v.series === series);
-                for (let item of existingEpisodes) {
-                    if (isHot || item.isHot) {
-                        await update(ref(db, 'videos/' + item.id), { isHot: isHot, hotSetAt: isHot ? now : null });
+                if (!isFutureSchedule) {
+                    const existingEpisodes = window.videos.filter(v => v.series === series);
+                    for (let item of existingEpisodes) {
+                        if (isHot || item.isHot) {
+                            await update(ref(db, 'videos/' + item.id), { isHot: isHot, hotSetAt: isHot ? now : null });
+                        }
                     }
+
+                    await autoUpdateBannerOnPost(imageUrl);
+                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
                 }
 
-                await autoUpdateBannerOnPost(imageUrl);
-                sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
-
                 closeQuickAddEpModal();
-                alert(`បានបង្ហោះ ${ep} សម្រាប់រឿង "${series}" ទៅកាន់ Database និង Telegram ជោគជ័យ!`);
+                alert(isFutureSchedule
+                    ? `⏰ បានកំណត់ម៉ោងបង្ហោះ ${ep} សម្រាប់រឿង "${series}" នៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
+                    : `បានបង្ហោះ ${ep} សម្រាប់រឿង "${series}" ទៅកាន់ Database និង Telegram ជោគជ័យ!`);
             } catch (err) {
                 alert("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message);
             }
@@ -3427,7 +3625,8 @@
             const grid = document.getElementById('videoGrid');
             if (!grid) return;
 
-            let filtered = window.videos;
+            const now = Date.now();
+            let filtered = window.videos.filter(v => canUserSeeVideo(v, now));
 
             if (window.currentCategory !== 'all') {
                 filtered = filtered.filter(v => v.category === window.currentCategory);
@@ -3435,20 +3634,33 @@
 
             const seriesMap = {};
             filtered.forEach(v => {
+                const isSched = isVideoScheduledFuture(v, now);
                 if (!seriesMap[v.series]) {
                     seriesMap[v.series] = {
                         series: v.series,
                         imageUrl: v.imageUrl,
                         type: v.type || 'រឿងភាគ',
                         category: v.category || 'ស្នេហា',
-                        isHot: isVideoHotActive(v),
+                        isHot: isVideoHotActive(v, now),
                         createdAt: v.createdAt || 0,
+                        hasScheduled: isSched,
+                        allScheduled: isSched,
+                        nextPublishAt: isSched ? Number(v.publishAt) : null,
                         episodes: []
                     };
                 }
-                if (isVideoHotActive(v)) seriesMap[v.series].isHot = true;
+                if (isVideoHotActive(v, now)) seriesMap[v.series].isHot = true;
                 if ((v.createdAt || 0) > seriesMap[v.series].createdAt) {
                     seriesMap[v.series].createdAt = v.createdAt;
+                }
+                if (isSched) {
+                    seriesMap[v.series].hasScheduled = true;
+                    const pubTs = Number(v.publishAt);
+                    if (!seriesMap[v.series].nextPublishAt || pubTs < seriesMap[v.series].nextPublishAt) {
+                        seriesMap[v.series].nextPublishAt = pubTs;
+                    }
+                } else {
+                    seriesMap[v.series].allScheduled = false;
                 }
                 seriesMap[v.series].episodes.push(v);
             });
@@ -3503,6 +3715,7 @@
                                 ${isFreeSeries ? '🎁 ឥតគិតថ្លៃ' : (isFreeEp ? 'ឥតគិតថ្លៃ' : '👑 VIP')}
                             </span>
                             ${s.isHot ? '<span class="badge-hot">🔥 HOT</span>' : ''}
+                            ${(isAdmin && s.hasScheduled && s.nextPublishAt) ? `<span class="badge-scheduled">⏰ ${formatScheduledLabel(s.nextPublishAt)}</span>` : ''}
                         </div>
                         <div class="video-details" onclick="openSeriesModal('${s.series.replace(/'/g, "\\'")}')" style="cursor: pointer;">
                             <div class="series-name">${s.series}</div>
@@ -3532,8 +3745,9 @@
                 return;
             }
 
+            const now = Date.now();
             const seriesMap = {};
-            window.videos.forEach(v => {
+            window.videos.filter(v => canUserSeeVideo(v, now)).forEach(v => {
                 if (!seriesMap[v.series]) {
                     seriesMap[v.series] = { series: v.series, imageUrl: v.imageUrl };
                 }
@@ -3570,7 +3784,8 @@
                 return;
             }
 
-            const sEpisodes = window.videos.filter(v => v.series === seriesName);
+            const now = Date.now();
+            const sEpisodes = window.videos.filter(v => v.series === seriesName && canUserSeeVideo(v, now));
             if (sEpisodes.length === 0) return;
 
             sEpisodes.sort((a, b) => {
@@ -3600,11 +3815,13 @@
 
             let episodesHTML = sEpisodes.map((ep) => {
                 const isEpFree = isFreeSeries || ep.accessType === 'free' || ep.accessType === 'ឥតគិតថ្លៃ';
+                const isEpSched = isVideoScheduledFuture(ep, now);
                 return `
                     <div id="ep_card_${ep.id}" class="episode-thumb-card">
                         <div class="ep-thumb-img-box" onclick="playEpisode('${ep.id}')" style="cursor: pointer;">
                             <img src="${ep.imageUrl}" alt="Ep Thumbnail" loading="lazy">
                             <span class="ep-thumb-badge">${isEpFree ? '▶ ឥតគិតថ្លៃ' : '👑 VIP'}</span>
+                            ${(isAdmin && isEpSched) ? `<span class="badge-scheduled">⏰ ${formatScheduledLabel(ep.publishAt)}</span>` : ''}
                         </div>
                         <div class="ep-thumb-title" onclick="playEpisode('${ep.id}')" style="cursor: pointer; flex: 1;">${ep.ep}</div>
                         
@@ -3637,7 +3854,8 @@
         }
 
         window.openQuickAddEpModal = function (seriesName) {
-            const sEpisodes = window.videos.filter(v => v.series === seriesName);
+            const now = Date.now();
+            const sEpisodes = window.videos.filter(v => v.series === seriesName && canUserSeeVideo(v, now));
             if (sEpisodes.length === 0) return;
             const refEp = sEpisodes[0];
 
@@ -3654,6 +3872,8 @@
             document.getElementById('quickAddEpTitle').value = `រដូវកាលទី ${lastEpNum}`;
             document.getElementById('quickAddVideoUrl').value = '';
             document.getElementById('quickAddAccessType').value = (refEp.category === 'រឿងឥតគិតថ្លៃ') ? 'free' : 'vip';
+            const quickPubEl = document.getElementById('quickAddPublishAt');
+            if (quickPubEl) quickPubEl.value = '';
 
             document.getElementById('quickAddEpModal').classList.remove('hidden');
         }
@@ -4106,6 +4326,10 @@
 
             const v = window.videos.find(item => item.id === id);
             if (!v) return;
+            if (!canUserSeeVideo(v)) {
+                alert("រឿង/ភាគនេះមិនទាន់ដល់ម៉ោងផុសទេ!");
+                return;
+            }
 
             document.querySelectorAll('.episode-thumb-card').forEach(b => b.classList.remove('active-ep'));
             const activeCard = document.getElementById(`ep_card_${id}`);
@@ -4163,6 +4387,10 @@
         window.openEditModal = function (id) {
             const v = window.videos.find(item => item.id === id);
             if (!v) return;
+            if (!canUserSeeVideo(v)) {
+                alert("រឿង/ភាគនេះមិនទាន់ដល់ម៉ោងផុសទេ!");
+                return;
+            }
             document.getElementById('editId').value = v.id;
             document.getElementById('editSeriesTitle').value = v.series;
             document.getElementById('editEpTitle').value = v.ep;
@@ -4175,6 +4403,8 @@
             document.getElementById('editAccessType').value = accessVal;
 
             document.getElementById('editIsHot').checked = isVideoHotActive(v);
+            const editPubEl = document.getElementById('editPublishAt');
+            if (editPubEl) editPubEl.value = v.publishAt ? formatDateTimeLocalInput(v.publishAt) : '';
             document.getElementById('editVideoModal').classList.remove('hidden');
         }
 
@@ -4190,11 +4420,21 @@
                 accessType = 'free';
             }
 
+            const now = Date.now();
+            const editPubRaw = document.getElementById('editPublishAt')?.value || '';
+            const parsedPublishAt = editPubRaw ? new Date(editPubRaw).getTime() : null;
+            const isFutureSchedule = parsedPublishAt && isFinite(parsedPublishAt) && parsedPublishAt > now;
+            const publishAt = isFutureSchedule ? parsedPublishAt : null;
+
             const newIsHot = document.getElementById('editIsHot').checked;
-            const wasActiveHot = isVideoHotActive(existingVideo);
+            const wasActiveHot = isVideoHotActive(existingVideo, now);
             let hotSetAtVal = null;
             if (newIsHot) {
-                hotSetAtVal = wasActiveHot ? Number(existingVideo.hotSetAt || existingVideo.createdAt || Date.now()) : Date.now();
+                if (isFutureSchedule) {
+                    hotSetAtVal = publishAt;
+                } else {
+                    hotSetAtVal = wasActiveHot ? Number(existingVideo.hotSetAt || existingVideo.createdAt || now) : now;
+                }
             }
 
             const updatedData = {
@@ -4206,7 +4446,9 @@
                 imageUrl: document.getElementById('editImageUrl').value.trim(),
                 accessType: accessType,
                 isHot: newIsHot,
-                hotSetAt: hotSetAtVal
+                hotSetAt: hotSetAtVal,
+                publishAt: publishAt,
+                scheduledPublished: isFutureSchedule ? false : true
             };
             try {
                 await update(ref(db, 'videos/' + id), updatedData);
