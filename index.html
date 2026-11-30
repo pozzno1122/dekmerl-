@@ -1962,6 +1962,32 @@
                     </form>
                 </div>
 
+                <!-- 2.5. ដកពេល VIP ពីសមាជិក VIP ទាំងអស់ (កែសម្រួល/ដកថ្ងៃវិញ) -->
+                <div class="vip-action-card" style="border-color: rgba(239, 68, 68, 0.55);">
+                    <h4 style="color: #f87171;">➖ ដកពេល VIP ពីសមាជិក VIP ទាំងអស់ (Subtract VIP Time)</h4>
+                    <p>ដកនាទី ម៉ោង ឬថ្ងៃ ពីពេលវេលាដែលនៅសល់របស់ <strong>សមាជិក VIP ទាំងអស់ដែលកំពុងមានសុពលភាព</strong>
+                        (ប្រើសម្រាប់កែសម្រួលវិញពេលច្រឡំដៃបន្ថែម)។ បើដកទៅអស់ថ្ងៃ/ម៉ោង នឹងធ្លាក់មកជាសមាជិកធម្មតាវិញ។</p>
+                    <form onsubmit="subtractTimeFromExistingVipUsers(event)">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                            <div class="form-group">
+                                <label>ចំនួនដកចេញ (Value)</label>
+                                <input type="number" id="subtractVipAmountValue" required value="1" min="1"
+                                    class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>ឯកតា (Unit)</label>
+                                <select id="subtractVipTimeUnit" class="form-control">
+                                    <option value="minutes">នាទី (Minutes)</option>
+                                    <option value="hours">ម៉ោង (Hours)</option>
+                                    <option value="days" selected>ថ្ងៃ (Days)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background-color: #dc2626; color: #fff;">➖
+                            ដកពេលពីសមាជិក VIP ទាំងអស់</button>
+                    </form>
+                </div>
+
                 <!-- 3. ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ក្នុងវេបសាយ -->
                 <div class="vip-action-card" style="border-color: rgba(34, 197, 94, 0.5);">
                     <h4 style="color: #22c55e;">🌐 ផ្ដល់ VIP ឲ្យអ្នកប្រើប្រាស់ទាំងអស់ (All Users)</h4>
@@ -2481,14 +2507,38 @@
             alert(`បានរក្សាទុក និងប្ដូររូបភាព Banner ចំនួន ${banners.length} ជោគជ័យ!`);
         }
 
+        let bannerCarouselInterval = null;
+
+        function startBannerAutoSlide() {
+            const slides = document.getElementById('carouselSlides');
+            if (!slides) return;
+            if (bannerCarouselInterval) clearInterval(bannerCarouselInterval);
+            bannerCarouselInterval = setInterval(() => {
+                if (window.bannerImages && window.bannerImages.length > 0) {
+                    window.currentBannerSlide = ((window.currentBannerSlide || 0) + 1) % window.bannerImages.length;
+                    slides.style.transform = `translateX(-${window.currentBannerSlide * 100}%)`;
+                }
+            }, 5000);
+        }
+
         function listenToBanners() {
             const bannerRef = ref(db, 'banners');
             onValue(bannerRef, (snapshot) => {
                 const data = snapshot.val();
-                if (data && Array.isArray(data)) {
-                    window.bannerImages = data;
-                    localStorage.setItem('dekmerl_banners', JSON.stringify(data));
-                    renderBanners();
+                if (data) {
+                    const list = (Array.isArray(data) ? data : Object.values(data))
+                        .filter(u => typeof u === 'string' && u.trim() !== '')
+                        .map(u => u.trim());
+                    if (list.length > 0) {
+                        window.bannerImages = list;
+                        localStorage.setItem('dekmerl_banners', JSON.stringify(list));
+                        renderBanners();
+                        const slides = document.getElementById('carouselSlides');
+                        if (slides && (window.currentBannerSlide || 0) >= list.length) {
+                            window.currentBannerSlide = 0;
+                            slides.style.transform = 'translateX(0%)';
+                        }
+                    }
                 }
             });
         }
@@ -2497,15 +2547,20 @@
             const cleanUrl = (newImageUrl || '').trim();
             if (!cleanUrl) return;
 
-            const currentBanners = Array.isArray(window.bannerImages)
-                ? window.bannerImages.filter(u => typeof u === 'string' && u.trim() !== '')
-                : [];
-            const maxSlots = Math.max(3, Math.min(8, currentBanners.length || 3));
+            const normalizeBanners = (raw) => {
+                if (!raw) return [];
+                const arr = Array.isArray(raw) ? raw : Object.values(raw);
+                return arr.filter(u => typeof u === 'string' && u.trim() !== '').map(u => u.trim());
+            };
+
+            const buildUpdatedBanners = (list) => {
+                const maxSlots = Math.max(3, Math.min(8, list.length || 3));
+                const filtered = list.filter(u => u !== cleanUrl);
+                return [cleanUrl, ...filtered].slice(0, maxSlots);
+            };
 
             // ដាក់រូបថ្មីនៅខាងមុខគេ ហើយដករូបចាស់ជាងគេ ១ ចេញតាមលំដាប់ (ការពារកុំឱ្យមានរូបជាន់គ្នា)
-            const filtered = currentBanners.filter(u => u.trim() !== cleanUrl);
-            const updatedBanners = [cleanUrl, ...filtered].slice(0, maxSlots);
-
+            const updatedBanners = buildUpdatedBanners(normalizeBanners(window.bannerImages));
             window.bannerImages = updatedBanners;
             localStorage.setItem('dekmerl_banners', JSON.stringify(updatedBanners));
             renderBanners();
@@ -2514,12 +2569,35 @@
             if (slides) {
                 window.currentBannerSlide = 0;
                 slides.style.transform = 'translateX(0%)';
+                startBannerAutoSlide();
             }
 
             try {
-                await set(ref(db, 'banners'), updatedBanners);
+                const bannerRef = ref(db, 'banners');
+                const tx = await runTransaction(bannerRef, (currentData) => {
+                    const baseList = normalizeBanners(currentData);
+                    const sourceList = baseList.length > 0 ? baseList : normalizeBanners(window.bannerImages);
+                    return buildUpdatedBanners(sourceList);
+                });
+                if (tx.committed && tx.snapshot.exists()) {
+                    const finalList = normalizeBanners(tx.snapshot.val());
+                    if (finalList.length > 0) {
+                        window.bannerImages = finalList;
+                        localStorage.setItem('dekmerl_banners', JSON.stringify(finalList));
+                        renderBanners();
+                        if (slides) {
+                            window.currentBannerSlide = 0;
+                            slides.style.transform = 'translateX(0%)';
+                            startBannerAutoSlide();
+                        }
+                    }
+                }
             } catch (err) {
-                console.error('Auto banner update error:', err);
+                try {
+                    await set(ref(db, 'banners'), updatedBanners);
+                } catch (err2) {
+                    console.error('Auto banner update error:', err2);
+                }
             }
         }
 
@@ -2604,16 +2682,8 @@
                 updateUserActivityStatus();
             }, 60000);
 
-            const slides = document.getElementById('carouselSlides');
             window.currentBannerSlide = 0;
-            if (slides) {
-                setInterval(() => {
-                    if (window.bannerImages.length > 0) {
-                        window.currentBannerSlide = (window.currentBannerSlide + 1) % window.bannerImages.length;
-                        slides.style.transform = `translateX(-${window.currentBannerSlide * 100}%)`;
-                    }
-                }, 5000);
-            }
+            startBannerAutoSlide();
             renderTelegramLoginWidget();
             updateAuthUI();
             renderVipUI();
@@ -3247,6 +3317,66 @@
                 renderVipRankingsList();
                 renderTelegramLoginWidget();
                 alert(`បានបន្ថែមពេល VIP ចំនួន ${unitLabel} ជូនសមាជិក VIP ចំនួន ${activeVipEntries.length} នាក់ជោគជ័យ!`);
+            } catch (err) {
+                alert("កំហុស៖ " + err.message);
+            }
+        }
+
+        // មុខងារដកពេល VIP ពីសមាជិក VIP ទាំងអស់ដែលកំពុងមានសុពលភាព
+        window.subtractTimeFromExistingVipUsers = async function (e) {
+            e.preventDefault();
+            if (!isUserAdmin()) return;
+
+            const amount = document.getElementById('subtractVipAmountValue').value;
+            const unit = document.getElementById('subtractVipTimeUnit').value;
+            const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
+
+            const now = Date.now();
+            const entries = Object.entries(window.dbUsersList || {});
+            const activeVipEntries = entries.filter(([_, u]) => u && Number(u.vipExpiry) > now);
+
+            if (activeVipEntries.length === 0) {
+                alert("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពសម្រាប់ដកពេលទេ!");
+                return;
+            }
+
+            if (!confirm(`⚠️ តើអ្នកពិតជាចង់ដកពេល VIP ចំនួន ${unitLabel} ពីសមាជិក VIP ទាំងអស់ចំនួន ${activeVipEntries.length} នាក់មែនទេ?`)) {
+                return;
+            }
+
+            try {
+                const updates = {};
+                let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
+                let revertedToNormalCount = 0;
+
+                for (const [userKey, u] of activeVipEntries) {
+                    const currentExpiry = Number(u.vipExpiry);
+                    const newExpiry = currentExpiry - durationMs;
+                    const unameKey = u.username ? u.username.toLowerCase().trim() : '';
+
+                    if (newExpiry <= now) {
+                        updates[`users/${userKey}/vipExpiry`] = null;
+                        updates[`users/${userKey}/notifiedExpired`] = true;
+                        if (unameKey) delete localVipUsers[unameKey];
+                        revertedToNormalCount++;
+                    } else {
+                        updates[`users/${userKey}/vipExpiry`] = newExpiry;
+                        updates[`users/${userKey}/notifiedExpired`] = false;
+                        if (unameKey) localVipUsers[unameKey] = newExpiry;
+                    }
+                }
+
+                await update(ref(db), updates);
+                localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
+
+                const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
+                await sendVipTelegramAlert(`➖ **ដកពេល VIP ពីសមាជិក VIP ទាំងអស់!**\n\n⏳ រយៈពេលដែលបានដក: ${unitLabel}\n👥 ចំនួនសមាជិក VIP សរុប: ${activeVipEntries.length} នាក់${revertedToNormalCount > 0 ? `\n🔻 ធ្លាក់មកធម្មតាវិញ: ${revertedToNormalCount} នាក់` : ''}\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+
+                renderVipUserList();
+                renderAdminMemberList();
+                renderVipRankingsList();
+                renderTelegramLoginWidget();
+                alert(`បានដកពេល VIP ចំនួន ${unitLabel} ពីសមាជិក VIP ចំនួន ${activeVipEntries.length} នាក់ជោគជ័យ!${revertedToNormalCount > 0 ? ` (មាន ${revertedToNormalCount} នាក់ធ្លាក់មកធម្មតាវិញ)` : ''}`);
             } catch (err) {
                 alert("កំហុស៖ " + err.message);
             }
