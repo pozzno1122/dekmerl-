@@ -2539,27 +2539,33 @@
                     if (expiryNum > 0 && expiryNum <= now) {
                         const userRef = ref(db, 'users/' + userKey);
                         let expiredAtTime = expiryNum;
+                        let didExpireNow = false;
 
                         try {
                             const txResult = await runTransaction(userRef, (currentData) => {
-                                if (!currentData) return;
+                                didExpireNow = false;
+                                if (currentData === null) return null;
                                 const currentExpiry = Number(currentData.vipExpiry || 0);
 
                                 if (currentExpiry > 0 && currentExpiry <= Date.now() && currentData.notifiedExpired !== true) {
                                     currentData.vipExpiry = null;
                                     currentData.notifiedExpired = true;
                                     expiredAtTime = currentExpiry;
+                                    didExpireNow = true;
                                     return currentData;
                                 }
                                 // បោះបង់ Transaction បើមានឧបករណ៍ផ្សេងបានកែរួចហើយ ដើម្បីកុំឱ្យផ្ញើសារជាន់គ្នា
                                 return;
                             });
 
-                            if (txResult.committed) {
+                            if (txResult.committed && didExpireNow) {
                                 // ប្រើ Atomic Lock តាម userKey + expiredAtTime ដើម្បីធានាថាផ្ញើសារ Telegram តែ ១ ដងគត់
                                 const alertLockRef = ref(db, `expiredVipAlerts/${userKey}_${expiredAtTime}`);
+                                let didAcquireLock = false;
                                 const lockResult = await runTransaction(alertLockRef, (existing) => {
+                                    didAcquireLock = false;
                                     if (existing) return;
+                                    didAcquireLock = true;
                                     return {
                                         username: u.username || userKey,
                                         expiredAt: expiredAtTime,
@@ -2567,7 +2573,7 @@
                                     };
                                 });
 
-                                if (lockResult.committed) {
+                                if (lockResult.committed && didAcquireLock) {
                                     await sendExpiredVipTelegramAlert(`⚠️ **សមាជិក VIP បានអស់សុពលភាព!**\n\n👤 អតិថិជន: ${u.username}\n🔻 ស្ថានភាព: បានធ្លាក់មកជាសមាជិកធម្មតាវិញ\n📅 ពេលវាលាផុតកំណត់: ${new Date(expiredAtTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
                                 }
                             }
