@@ -1,0 +1,38 @@
+{
+  "rules": {
+    "videos": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "videosBackup": {
+      ".read": true,
+      "$videoId": {
+        ".write": "auth != null && !data.exists()"
+      }
+    },
+    "banners": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "systemSettings": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "users": {
+      ".read": true,
+      "$userKey": {
+        ".write": true
+      }
+    },
+    "expiredVipAlerts": {
+      ".read": true,
+      "$alertKey": {
+        ".write": "!data.exists()"
+      }
+    },
+    "analytics": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
