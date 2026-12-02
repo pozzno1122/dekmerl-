@@ -2077,7 +2077,7 @@
     <!-- Script Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, push, set, update, remove, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, push, set, update, remove, onValue, runTransaction, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBoPW-X64pI39xkOIwrKJqp-CFSRUSMSCI",
@@ -2148,7 +2148,7 @@
 
         function listenToMaintenanceStatus() {
             const maintenanceRef = ref(db, 'systemSettings/maintenance');
-            onValue(maintenanceRef, (snapshot) => {
+            const handleMaint = (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
                     window.siteMaintenanceStatus = data;
@@ -2156,12 +2156,17 @@
                     window.siteMaintenanceStatus = { isClosed: false, reason: "" };
                 }
                 applyMaintenanceModeUI();
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(maintenanceRef, handleMaint);
+            } else {
+                get(maintenanceRef).then(handleMaint).catch(() => {});
+            }
         }
 
         function listenToBottom70Refresh() {
             const refreshRef = ref(db, 'systemSettings/bottom70RefreshOrder');
-            onValue(refreshRef, (snapshot) => {
+            const handleRefresh = (snapshot) => {
                 const data = snapshot.val();
                 if (data && data.order) {
                     window.shuffledBottom70Order = data.order;
@@ -2171,7 +2176,12 @@
                     window.shuffledBottom70Order = null;
                     window.shuffledBottom70Timestamp = 0;
                 }
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(refreshRef, handleRefresh);
+            } else {
+                get(refreshRef).then(handleRefresh).catch(() => {});
+            }
         }
 
         function applyMaintenanceModeUI() {
@@ -2421,6 +2431,8 @@
 
         window.currentUserTgObj = getTelegramUserData();
         window.videos = [];
+        window.isVideosLoading = true;
+        window.videosLoadError = null;
         window.dbUsersList = {};
         window.totalVisits = 0;
         window.currentCategory = 'all';
@@ -2433,33 +2445,53 @@
             "https://cdn.phototourl.com/member/2026-10-29-129eff2d-f0d6-443d-af59-579a762356ff.jpg"
         ];
 
+        async function fetchAllUsersOnce() {
+            try {
+                const snapshot = await get(ref(db, 'users'));
+                if (snapshot.exists()) {
+                    window.dbUsersList = snapshot.val() || {};
+                }
+            } catch (e) {}
+        }
+
         function listenToUsers() {
-            const usersRef = ref(db, 'users');
-            onValue(usersRef, (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    window.dbUsersList = data;
-                    if (!document.getElementById('adminModal').classList.contains('hidden')) {
-                        renderAdminMemberList();
-                        renderAdminWatchHistoryList();
-                        renderVipRankingsList();
-                        renderVipUserList();
-                        updateStatsUI();
+            if (isUserAdmin()) {
+                const usersRef = ref(db, 'users');
+                onValue(usersRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        window.dbUsersList = data;
+                        if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                            renderAdminMemberList();
+                            renderAdminWatchHistoryList();
+                            renderVipRankingsList();
+                            renderVipUserList();
+                            updateStatsUI();
+                        }
+                        if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
+                            renderPublicVipRankingsList();
+                        }
+                        if (window.currentUserTgObj) {
+                            renderTelegramLoginWidget();
+                        }
                     }
-                    if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
-                        renderPublicVipRankingsList();
-                    }
-                    if (window.currentUserTgObj) {
+                });
+
+                const visitsRef = ref(db, 'analytics/totalVisits');
+                onValue(visitsRef, (snapshot) => {
+                    window.totalVisits = snapshot.val() || 0;
+                    updateStatsUI();
+                });
+            } else if (window.currentUserTgObj && window.currentUserTgObj.username) {
+                const cleanUserKey = window.currentUserTgObj.username.replace(/[^a-zA-Z0-9_]/g, '');
+                const myUserRef = ref(db, 'users/' + cleanUserKey);
+                get(myUserRef).then((snapshot) => {
+                    if (snapshot.exists()) {
+                        window.dbUsersList[cleanUserKey] = snapshot.val();
                         renderTelegramLoginWidget();
                     }
-                }
-            });
-
-            const visitsRef = ref(db, 'analytics/totalVisits');
-            onValue(visitsRef, (snapshot) => {
-                window.totalVisits = snapshot.val() || 0;
-                updateStatsUI();
-            });
+                }).catch(() => {});
+            }
         }
 
         function updateStatsUI() {
@@ -2523,7 +2555,7 @@
 
         function listenToBanners() {
             const bannerRef = ref(db, 'banners');
-            onValue(bannerRef, (snapshot) => {
+            const handleBanners = (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
                     const list = (Array.isArray(data) ? data : Object.values(data))
@@ -2540,7 +2572,12 @@
                         }
                     }
                 }
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(bannerRef, handleBanners);
+            } else {
+                get(bannerRef).then(handleBanners).catch(() => {});
+            }
         }
 
         async function autoUpdateBannerOnPost(newImageUrl) {
@@ -2670,8 +2707,10 @@
             listenToUsers();
             listenToMaintenanceStatus();
             listenToBottom70Refresh();
-            checkVipExpiryBackground();
-            setInterval(checkVipExpiryBackground, 30000);
+            if (isUserAdmin()) {
+                checkVipExpiryBackground();
+                setInterval(checkVipExpiryBackground, 60000);
+            }
             setInterval(() => {
                 processDueScheduledVideos();
                 expireOldHotVideos();
@@ -2832,9 +2871,12 @@
             window.open(`https://t.me/RIENML1?text=${message}`, '_blank');
         }
 
-        window.openPublicVipRankModal = function () {
-            renderPublicVipRankingsList();
+        window.openPublicVipRankModal = async function () {
             document.getElementById('publicVipRankModal').classList.remove('hidden');
+            if (!isUserAdmin()) {
+                await fetchAllUsersOnce();
+            }
+            renderPublicVipRankingsList();
         }
 
         window.closePublicVipRankModal = function () {
@@ -3219,6 +3261,7 @@
             if (confirm(`តើអ្នកពិតជាចង់លុបភាគនេះមែនទេ?`)) {
                 try {
                     await remove(ref(db, 'videos/' + id));
+                    await listenToVideos();
                     renderAdminAllEpisodesList();
                     alert("បានលុបភាគវីដេអូជោគជ័យ!");
                 } catch (err) {
@@ -3568,25 +3611,92 @@
             }
         }
 
-        function listenToVideos() {
-            const videosRef = ref(db, 'videos');
-            onValue(videosRef, (snapshot) => {
-                window.videos = [];
-                const data = snapshot.val();
-                if (data) {
-                    Object.keys(data).forEach((key) => {
-                        window.videos.push({ id: key, ...data[key] });
-                    });
-                }
-                processDueScheduledVideos();
-                expireOldHotVideos();
-                renderVideos();
+        function applyVideosData(data) {
+            window.videos = [];
+            if (data && typeof data === 'object') {
+                Object.keys(data).forEach((key) => {
+                    const item = data[key];
+                    if (item && typeof item === 'object' && item.series) {
+                        window.videos.push({ id: key, ...item });
+                    }
+                });
+                try {
+                    localStorage.setItem('dekmerl_cached_videos', JSON.stringify(window.videos));
+                } catch (e) {}
+            }
+            processDueScheduledVideos();
+            expireOldHotVideos();
+            renderVideos();
 
-                const openModalSeries = document.getElementById('seriesModalTitle').innerText;
-                if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
-                    openSeriesModal(openModalSeries, false);
+            const openModalSeries = document.getElementById('seriesModalTitle').innerText;
+            if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                openSeriesModal(openModalSeries, false);
+            }
+        }
+
+        window.listenToVideos = async function listenToVideos() {
+            const grid = document.getElementById('videoGrid');
+            let hasRenderedAny = false;
+            window.isVideosLoading = true;
+            window.videosLoadError = null;
+
+            // ១. បង្ហាញរឿងពី Cache ភ្លាមៗបើមាន
+            try {
+                const cachedVideos = localStorage.getItem('dekmerl_cached_videos');
+                if (cachedVideos) {
+                    const parsed = JSON.parse(cachedVideos);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        window.videos = parsed;
+                        window.isVideosLoading = false;
+                        renderVideos();
+                        hasRenderedAny = true;
+                    }
                 }
-            });
+            } catch (e) {}
+
+            if (!hasRenderedAny && grid) {
+                grid.innerHTML = `<p style="color: #facc15; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">⏳ កំពុងទាញទិន្នន័យរឿងពីប្រព័ន្ធ សូមរង់ចាំបន្តិច...</p>`;
+            }
+
+            // ២. ទាញតាម REST API (HTTPS) ដោយទុកពេលគ្រប់គ្រាន់ (60 វិនាទី) សម្រាប់អ៊ីនធឺណិតទូរស័ព្ទ
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 60000);
+                const res = await fetch(`${firebaseConfig.databaseURL}/videos.json`, {
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object' && !data.error) {
+                        window.isVideosLoading = false;
+                        window.videosLoadError = null;
+                        applyVideosData(data);
+                        return;
+                    } else if (data && data.error) {
+                        window.videosLoadError = data.error;
+                    }
+                } else {
+                    window.videosLoadError = `HTTP ${res.status}`;
+                }
+            } catch (errRest) {
+                window.videosLoadError = errRest.message || 'REST Timeout';
+                console.warn("REST fetch videos warning:", errRest);
+            }
+
+            // ៣. Fallback ទាញតាម Firebase SDK get()
+            try {
+                const videosRef = ref(db, 'videos');
+                const snapshot = await get(videosRef);
+                window.isVideosLoading = false;
+                window.videosLoadError = null;
+                applyVideosData(snapshot.val());
+            } catch (errSdk) {
+                window.isVideosLoading = false;
+                window.videosLoadError = errSdk.message || window.videosLoadError || 'Network/Quota Error';
+                console.error("Firebase SDK get() failed:", errSdk);
+                renderVideos();
+            }
         }
 
         window.filterCategory = function (cat) {
@@ -3690,6 +3800,7 @@
                     sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
                 }
 
+                await listenToVideos();
                 document.getElementById('uploadForm').reset();
                 toggleAdminModal();
                 alert(isFutureSchedule
@@ -3748,6 +3859,7 @@
                     sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
                 }
 
+                await listenToVideos();
                 closeQuickAddEpModal();
                 alert(isFutureSchedule
                     ? `⏰ បានកំណត់ម៉ោងបង្ហោះ ${ep} សម្រាប់រឿង "${series}" នៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
@@ -3833,7 +3945,19 @@
             seriesList = [...hotSeries, ...normalSeries];
 
             if (seriesList.length === 0) {
-                grid.innerHTML = `<p style="color: #666; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">គ្មានវីដេអូរឿងទេ</p>`;
+                if (window.isVideosLoading) {
+                    grid.innerHTML = `<p style="color: #facc15; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">⏳ កំពុងទាញទិន្នន័យរឿងពីប្រព័ន្ធ សូមរង់ចាំបន្តិច...</p>`;
+                } else if (window.videosLoadError) {
+                    grid.innerHTML = `<div style="color: #ef4444; grid-column: 1/-1; text-align: center; padding: 30px 12px; font-size: 0.85rem;">
+                        <p>⚠️ មិនអាចទាញទិន្នន័យរឿងបានទេ (${window.videosLoadError})</p>
+                        <button onclick="listenToVideos()" style="margin-top: 10px; background: #E50914; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">🔄 សាកល្បងម្ដងទៀត</button>
+                    </div>`;
+                } else {
+                    grid.innerHTML = `<div style="color: #888; grid-column: 1/-1; text-align: center; padding: 30px 12px; font-size: 0.85rem;">
+                        <p>គ្មានវីដេអូរឿងទេ</p>
+                        <button onclick="listenToVideos()" style="margin-top: 10px; background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">🔄 ផ្ទុកឡើងវិញ</button>
+                    </div>`;
+                }
                 return;
             }
 
@@ -4513,6 +4637,7 @@
                     for (let ep of toDelete) {
                         await remove(ref(db, 'videos/' + ep.id));
                     }
+                    await listenToVideos();
                     alert("បានលុបរឿងជោគជ័យ!");
                 } catch (err) {
                     alert("កំហុស៖ " + err.message);
@@ -4588,6 +4713,7 @@
             };
             try {
                 await update(ref(db, 'videos/' + id), updatedData);
+                await listenToVideos();
                 closeEditModal();
                 renderAdminAllEpisodesList();
                 const currentSeriesTitle = document.getElementById('seriesModalTitle').innerText;
