@@ -1757,54 +1757,6 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- Firebase Admin Auth Lock Card -->
-                <div
-                    style="background-color: #121212; border: 1px solid rgba(34, 197, 94, 0.45); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
-                    <h4 style="font-size: 0.9rem; color: #4ade80; margin-bottom: 6px;">🔐 សោសុវត្ថិភាព Admin (Firebase Auth)</h4>
-                    <p id="firebaseAuthStatusText" style="font-size: 0.72rem; color: #facc15; margin-bottom: 10px;">
-                        មិនទាន់បានចូលសោ Firebase Admin ទេ (ការពារកុំឱ្យ Bot ខាងក្រៅលុបរឿង)។
-                    </p>
-                    <form id="firebaseAdminAuthForm" onsubmit="loginFirebaseAdmin(event)">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-                            <input type="email" id="fbAdminEmail" required placeholder="Admin Email" class="form-control">
-                            <input type="password" id="fbAdminPassword" required placeholder="Password" class="form-control">
-                        </div>
-                        <button type="submit"
-                            style="width: 100%; background-color: #16a34a; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                            🔐 ចូលសោ Firebase Admin
-                        </button>
-                    </form>
-                    <button type="button" id="firebaseAdminLogoutBtn" onclick="logoutFirebaseAdmin()" class="hidden"
-                        style="width: 100%; background-color: #333; color: #fff; border: 1px solid #555; padding: 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                        🚪 ចេញពីសោ Firebase Admin
-                    </button>
-                </div>
-
-                <!-- Backup & Restore Database Card -->
-                <div
-                    style="background-color: #121212; border: 1px solid rgba(59, 130, 246, 0.45); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
-                    <h4 style="font-size: 0.9rem; color: #60a5fa; margin-bottom: 6px;">💾 រក្សាទុក និងស្ដារទិន្នន័យ (Backup &amp; Restore JSON)</h4>
-                    <p style="font-size: 0.72rem; color: #aaa; margin-bottom: 12px; line-height: 1.5;">
-                        រាល់ពេលផុសរឿងថ្មី ប្រព័ន្ធនឹង **រក្សាទុក Auto-Backup ជាប់ដោយស្វ័យប្រវត្តិ** ក្នុង Firebase (`videosBackup`) ដោយមិនបាច់ចុចអ្វីទេ។ បើមានបញ្ហាបាត់រឿង អាចចុចស្ដារមកវិញបានភ្លាម!
-                    </p>
-                    <input type="file" id="backupRestoreFileInput" accept=".json,application/json" class="hidden"
-                        onchange="handleRestoreBackupFile(event)">
-                    <button type="button" onclick="restoreFromAutoCloudBackup()"
-                        style="width: 100%; background-color: #16a34a; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 8px;">
-                        ☁️ ស្ដាររឿងទាំងអស់ពី Auto-Backup (១ ចុច)
-                    </button>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <button type="button" onclick="downloadFullBackup()"
-                            style="background-color: #2563eb; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                            💾 ទាញយក JSON
-                        </button>
-                        <button type="button" onclick="triggerRestoreBackup()"
-                            style="background-color: #d97706; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                            ♻️ ស្ដារពី JSON
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <div id="adminTabStats" class="hidden">
@@ -2126,7 +2078,6 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, push, set, update, remove, onValue, runTransaction, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBoPW-X64pI39xkOIwrKJqp-CFSRUSMSCI",
@@ -2140,54 +2091,6 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        const auth = getAuth(app);
-
-        function updateFirebaseAuthUI(user) {
-            const statusEl = document.getElementById('firebaseAuthStatusText');
-            const formEl = document.getElementById('firebaseAdminAuthForm');
-            const logoutBtn = document.getElementById('firebaseAdminLogoutBtn');
-            if (!statusEl || !formEl || !logoutBtn) return;
-
-            if (user) {
-                statusEl.style.color = '#4ade80';
-                statusEl.textContent = `✅ បានដោះសោ Firebase Admin រួចរាល់ (${user.email || user.uid})`;
-                formEl.classList.add('hidden');
-                logoutBtn.classList.remove('hidden');
-            } else {
-                statusEl.style.color = '#facc15';
-                statusEl.textContent = 'មិនទាន់បានចូលសោ Firebase Admin ទេ (ចូលដើម្បីបង្ហោះ/កែ/លុបរឿងពេលបិទសោ Rules)។';
-                formEl.classList.remove('hidden');
-                logoutBtn.classList.add('hidden');
-            }
-        }
-
-        onAuthStateChanged(auth, (user) => {
-            window.firebaseAdminUser = user || null;
-            updateFirebaseAuthUI(user);
-        });
-
-        window.loginFirebaseAdmin = async function (e) {
-            e.preventDefault();
-            const email = document.getElementById('fbAdminEmail')?.value.trim();
-            const password = document.getElementById('fbAdminPassword')?.value;
-            if (!email || !password) return;
-            try {
-                await signInWithEmailAndPassword(auth, email, password);
-                document.getElementById('fbAdminPassword').value = '';
-                alert('✅ បានចូលសោ Firebase Admin ជោគជ័យ!');
-            } catch (err) {
-                alert('❌ ចូលសោមិនបាន៖ ' + err.message);
-            }
-        }
-
-        window.logoutFirebaseAdmin = async function () {
-            try {
-                await signOut(auth);
-                alert('បានចេញពីសោ Firebase Admin រួចរាល់!');
-            } catch (err) {
-                alert('កំហុស៖ ' + err.message);
-            }
-        }
 
         const superAdminTelegram = "@ktyofficial169".toLowerCase().trim();
         const secondAdminTelegram = "@rienml1".toLowerCase().trim();
@@ -2245,7 +2148,7 @@
 
         function listenToMaintenanceStatus() {
             const maintenanceRef = ref(db, 'systemSettings/maintenance');
-            onValue(maintenanceRef, (snapshot) => {
+            const handleMaint = (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
                     window.siteMaintenanceStatus = data;
@@ -2253,12 +2156,17 @@
                     window.siteMaintenanceStatus = { isClosed: false, reason: "" };
                 }
                 applyMaintenanceModeUI();
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(maintenanceRef, handleMaint);
+            } else {
+                get(maintenanceRef).then(handleMaint).catch(() => {});
+            }
         }
 
         function listenToBottom70Refresh() {
             const refreshRef = ref(db, 'systemSettings/bottom70RefreshOrder');
-            onValue(refreshRef, (snapshot) => {
+            const handleRefresh = (snapshot) => {
                 const data = snapshot.val();
                 if (data && data.order) {
                     window.shuffledBottom70Order = data.order;
@@ -2268,7 +2176,12 @@
                     window.shuffledBottom70Order = null;
                     window.shuffledBottom70Timestamp = 0;
                 }
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(refreshRef, handleRefresh);
+            } else {
+                get(refreshRef).then(handleRefresh).catch(() => {});
+            }
         }
 
         function applyMaintenanceModeUI() {
@@ -2338,125 +2251,6 @@
                 }
             } catch (err) {
                 alert("កំហុស៖ " + err.message);
-            }
-        }
-
-        async function autoBackupVideoRecord(videoId, videoPayload) {
-            if (!videoId || !videoPayload) return;
-            try {
-                await set(ref(db, 'videosBackup/' + videoId), {
-                    ...videoPayload,
-                    backedUpAt: Date.now()
-                });
-            } catch (err) { }
-        }
-
-        window.restoreFromAutoCloudBackup = async function () {
-            if (!isUserAdmin()) return;
-            try {
-                const snap = await get(ref(db, 'videosBackup'));
-                const backupVideos = snap.val();
-                if (!backupVideos || typeof backupVideos !== 'object' || Object.keys(backupVideos).length === 0) {
-                    alert("មិនទាន់មានទិន្នន័យក្នុង Auto-Backup (videosBackup) នៅឡើយទេ!");
-                    return;
-                }
-                const count = Object.keys(backupVideos).length;
-                if (!confirm(`☁️ រកឃើញវីដេអូចំនួន ${count} ភាគក្នុង Auto-Backup! តើអ្នកចង់ស្ដារត្រឡប់មកវេបសាយវិញឥឡូវនេះមែនទេ?`)) {
-                    return;
-                }
-                await update(ref(db, 'videos'), backupVideos);
-                alert(`✅ បានស្ដារវីដេអូចំនួន ${count} ភាគ ពី Auto-Backup មកវិញជោគជ័យ!`);
-            } catch (err) {
-                alert("កំហុសក្នុងការស្ដារពី Auto-Backup៖ " + err.message);
-            }
-        }
-
-        window.downloadFullBackup = function () {
-            if (!isUserAdmin()) return;
-
-            const videosObj = {};
-            (window.videos || []).forEach((v) => {
-                if (!v || !v.id) return;
-                const { id, ...rest } = v;
-                videosObj[id] = rest;
-            });
-
-            const backupData = {
-                exportedAt: new Date().toISOString(),
-                videoCount: Object.keys(videosObj).length,
-                videos: videosObj,
-                banners: Array.isArray(window.bannerImages) ? window.bannerImages : [],
-                users: window.dbUsersList || {}
-            };
-
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            const fileName = `dekmerl-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}.json`;
-
-            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            alert(`💾 បានទាញយក Backup ជោគជ័យ!\n- ចំនួនភាគវីដេអូ: ${backupData.videoCount}\n- ចំនួនសមាជិក: ${Object.keys(backupData.users).length}`);
-        }
-
-        window.triggerRestoreBackup = function () {
-            if (!isUserAdmin()) return;
-            const input = document.getElementById('backupRestoreFileInput');
-            if (input) {
-                input.value = '';
-                input.click();
-            }
-        }
-
-        window.handleRestoreBackupFile = async function (e) {
-            if (!isUserAdmin()) return;
-            const file = e.target && e.target.files ? e.target.files[0] : null;
-            if (!file) return;
-
-            try {
-                const text = await file.text();
-                const parsed = JSON.parse(text);
-
-                // គាំទ្រទាំងឯកសារ Backup របស់យើង និងឯកសារ Export ផ្ទាល់ពី Firebase Console
-                let videosToRestore = null;
-                if (parsed && parsed.videos && typeof parsed.videos === 'object' && !Array.isArray(parsed.videos)) {
-                    videosToRestore = parsed.videos;
-                } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    const sampleVal = Object.values(parsed)[0];
-                    if (sampleVal && typeof sampleVal === 'object' && sampleVal.series && sampleVal.videoUrl) {
-                        videosToRestore = parsed;
-                    }
-                }
-
-                const videoCount = videosToRestore ? Object.keys(videosToRestore).length : 0;
-                const hasBanners = Array.isArray(parsed?.banners) && parsed.banners.length > 0;
-
-                if (videoCount === 0 && !hasBanners) {
-                    alert("ឯកសារ JSON នេះមិនមានទិន្នន័យវីដេអូ ឬ Banner ដែលត្រឹមត្រូវទេ!");
-                    return;
-                }
-
-                if (!confirm(`♻️ តើអ្នកពិតជាចង់ស្ដារទិន្នន័យវីដេអូចំនួន ${videoCount} ភាគ${hasBanners ? ` និង Banner ${parsed.banners.length} រូប` : ''} ត្រឡប់ទៅកាន់ Firebase វិញមែនទេ?`)) {
-                    return;
-                }
-
-                if (videoCount > 0) {
-                    await update(ref(db, 'videos'), videosToRestore);
-                }
-                if (hasBanners) {
-                    await set(ref(db, 'banners'), parsed.banners);
-                }
-
-                alert(`✅ បានស្ដារទិន្នន័យវីដេអូចំនួន ${videoCount} ភាគ ត្រឡប់មកវិញជោគជ័យ!`);
-            } catch (err) {
-                alert("កំហុសក្នុងការអាន ឬស្ដារឯកសារ Backup៖ " + err.message);
             }
         }
 
@@ -2637,6 +2431,8 @@
 
         window.currentUserTgObj = getTelegramUserData();
         window.videos = [];
+        window.isVideosLoading = true;
+        window.videosLoadError = null;
         window.dbUsersList = {};
         window.totalVisits = 0;
         window.currentCategory = 'all';
@@ -2649,33 +2445,53 @@
             "https://cdn.phototourl.com/member/2026-10-29-129eff2d-f0d6-443d-af59-579a762356ff.jpg"
         ];
 
+        async function fetchAllUsersOnce() {
+            try {
+                const snapshot = await get(ref(db, 'users'));
+                if (snapshot.exists()) {
+                    window.dbUsersList = snapshot.val() || {};
+                }
+            } catch (e) {}
+        }
+
         function listenToUsers() {
-            const usersRef = ref(db, 'users');
-            onValue(usersRef, (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    window.dbUsersList = data;
-                    if (!document.getElementById('adminModal').classList.contains('hidden')) {
-                        renderAdminMemberList();
-                        renderAdminWatchHistoryList();
-                        renderVipRankingsList();
-                        renderVipUserList();
-                        updateStatsUI();
+            if (isUserAdmin()) {
+                const usersRef = ref(db, 'users');
+                onValue(usersRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        window.dbUsersList = data;
+                        if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                            renderAdminMemberList();
+                            renderAdminWatchHistoryList();
+                            renderVipRankingsList();
+                            renderVipUserList();
+                            updateStatsUI();
+                        }
+                        if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
+                            renderPublicVipRankingsList();
+                        }
+                        if (window.currentUserTgObj) {
+                            renderTelegramLoginWidget();
+                        }
                     }
-                    if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
-                        renderPublicVipRankingsList();
-                    }
-                    if (window.currentUserTgObj) {
+                });
+
+                const visitsRef = ref(db, 'analytics/totalVisits');
+                onValue(visitsRef, (snapshot) => {
+                    window.totalVisits = snapshot.val() || 0;
+                    updateStatsUI();
+                });
+            } else if (window.currentUserTgObj && window.currentUserTgObj.username) {
+                const cleanUserKey = window.currentUserTgObj.username.replace(/[^a-zA-Z0-9_]/g, '');
+                const myUserRef = ref(db, 'users/' + cleanUserKey);
+                get(myUserRef).then((snapshot) => {
+                    if (snapshot.exists()) {
+                        window.dbUsersList[cleanUserKey] = snapshot.val();
                         renderTelegramLoginWidget();
                     }
-                }
-            });
-
-            const visitsRef = ref(db, 'analytics/totalVisits');
-            onValue(visitsRef, (snapshot) => {
-                window.totalVisits = snapshot.val() || 0;
-                updateStatsUI();
-            });
+                }).catch(() => {});
+            }
         }
 
         function updateStatsUI() {
@@ -2739,7 +2555,7 @@
 
         function listenToBanners() {
             const bannerRef = ref(db, 'banners');
-            onValue(bannerRef, (snapshot) => {
+            const handleBanners = (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
                     const list = (Array.isArray(data) ? data : Object.values(data))
@@ -2756,7 +2572,12 @@
                         }
                     }
                 }
-            });
+            };
+            if (isUserAdmin()) {
+                onValue(bannerRef, handleBanners);
+            } else {
+                get(bannerRef).then(handleBanners).catch(() => {});
+            }
         }
 
         async function autoUpdateBannerOnPost(newImageUrl) {
@@ -2886,8 +2707,10 @@
             listenToUsers();
             listenToMaintenanceStatus();
             listenToBottom70Refresh();
-            checkVipExpiryBackground();
-            setInterval(checkVipExpiryBackground, 30000);
+            if (isUserAdmin()) {
+                checkVipExpiryBackground();
+                setInterval(checkVipExpiryBackground, 60000);
+            }
             setInterval(() => {
                 processDueScheduledVideos();
                 expireOldHotVideos();
@@ -3048,9 +2871,12 @@
             window.open(`https://t.me/RIENML1?text=${message}`, '_blank');
         }
 
-        window.openPublicVipRankModal = function () {
-            renderPublicVipRankingsList();
+        window.openPublicVipRankModal = async function () {
             document.getElementById('publicVipRankModal').classList.remove('hidden');
+            if (!isUserAdmin()) {
+                await fetchAllUsersOnce();
+            }
+            renderPublicVipRankingsList();
         }
 
         window.closePublicVipRankModal = function () {
@@ -3435,6 +3261,7 @@
             if (confirm(`តើអ្នកពិតជាចង់លុបភាគនេះមែនទេ?`)) {
                 try {
                     await remove(ref(db, 'videos/' + id));
+                    await listenToVideos();
                     renderAdminAllEpisodesList();
                     alert("បានលុបភាគវីដេអូជោគជ័យ!");
                 } catch (err) {
@@ -3784,43 +3611,92 @@
             }
         }
 
-        let hasSyncedExistingBackup = false;
-
-        async function syncExistingVideosToAutoBackup() {
-            if (hasSyncedExistingBackup || !isUserAdmin() || !Array.isArray(window.videos) || window.videos.length === 0) return;
-            hasSyncedExistingBackup = true;
-            try {
-                const snap = await get(ref(db, 'videosBackup'));
-                const existingBackup = snap.val() || {};
-                for (const v of window.videos) {
-                    if (v && v.id && !existingBackup[v.id]) {
-                        const { id, ...rest } = v;
-                        await autoBackupVideoRecord(id, rest);
+        function applyVideosData(data) {
+            window.videos = [];
+            if (data && typeof data === 'object') {
+                Object.keys(data).forEach((key) => {
+                    const item = data[key];
+                    if (item && typeof item === 'object' && item.series) {
+                        window.videos.push({ id: key, ...item });
                     }
-                }
-            } catch (err) { }
+                });
+                try {
+                    localStorage.setItem('dekmerl_cached_videos', JSON.stringify(window.videos));
+                } catch (e) {}
+            }
+            processDueScheduledVideos();
+            expireOldHotVideos();
+            renderVideos();
+
+            const openModalSeries = document.getElementById('seriesModalTitle').innerText;
+            if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                openSeriesModal(openModalSeries, false);
+            }
         }
 
-        function listenToVideos() {
-            const videosRef = ref(db, 'videos');
-            onValue(videosRef, (snapshot) => {
-                window.videos = [];
-                const data = snapshot.val();
-                if (data) {
-                    Object.keys(data).forEach((key) => {
-                        window.videos.push({ id: key, ...data[key] });
-                    });
-                }
-                processDueScheduledVideos();
-                expireOldHotVideos();
-                syncExistingVideosToAutoBackup();
-                renderVideos();
+        window.listenToVideos = async function listenToVideos() {
+            const grid = document.getElementById('videoGrid');
+            let hasRenderedAny = false;
+            window.isVideosLoading = true;
+            window.videosLoadError = null;
 
-                const openModalSeries = document.getElementById('seriesModalTitle').innerText;
-                if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
-                    openSeriesModal(openModalSeries, false);
+            // ១. បង្ហាញរឿងពី Cache ភ្លាមៗបើមាន
+            try {
+                const cachedVideos = localStorage.getItem('dekmerl_cached_videos');
+                if (cachedVideos) {
+                    const parsed = JSON.parse(cachedVideos);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        window.videos = parsed;
+                        window.isVideosLoading = false;
+                        renderVideos();
+                        hasRenderedAny = true;
+                    }
                 }
-            });
+            } catch (e) {}
+
+            if (!hasRenderedAny && grid) {
+                grid.innerHTML = `<p style="color: #facc15; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">⏳ កំពុងទាញទិន្នន័យរឿងពីប្រព័ន្ធ សូមរង់ចាំបន្តិច...</p>`;
+            }
+
+            // ២. ទាញតាម REST API (HTTPS) ដោយទុកពេលគ្រប់គ្រាន់ (60 វិនាទី) សម្រាប់អ៊ីនធឺណិតទូរស័ព្ទ
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 60000);
+                const res = await fetch(`${firebaseConfig.databaseURL}/videos.json`, {
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object' && !data.error) {
+                        window.isVideosLoading = false;
+                        window.videosLoadError = null;
+                        applyVideosData(data);
+                        return;
+                    } else if (data && data.error) {
+                        window.videosLoadError = data.error;
+                    }
+                } else {
+                    window.videosLoadError = `HTTP ${res.status}`;
+                }
+            } catch (errRest) {
+                window.videosLoadError = errRest.message || 'REST Timeout';
+                console.warn("REST fetch videos warning:", errRest);
+            }
+
+            // ៣. Fallback ទាញតាម Firebase SDK get()
+            try {
+                const videosRef = ref(db, 'videos');
+                const snapshot = await get(videosRef);
+                window.isVideosLoading = false;
+                window.videosLoadError = null;
+                applyVideosData(snapshot.val());
+            } catch (errSdk) {
+                window.isVideosLoading = false;
+                window.videosLoadError = errSdk.message || window.videosLoadError || 'Network/Quota Error';
+                console.error("Firebase SDK get() failed:", errSdk);
+                renderVideos();
+            }
         }
 
         window.filterCategory = function (cat) {
@@ -3904,7 +3780,7 @@
             try {
                 const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                const newVideoData = {
+                await set(newVideoRef, {
                     series,
                     ep,
                     type,
@@ -3917,15 +3793,14 @@
                     publishAt: publishAt,
                     scheduledPublished: isFutureSchedule ? false : true,
                     createdAt: effectiveTime
-                };
-                await set(newVideoRef, newVideoData);
-                autoBackupVideoRecord(newVideoRef.key, newVideoData);
+                });
 
                 if (!isFutureSchedule) {
                     await autoUpdateBannerOnPost(imageUrl);
                     sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
                 }
 
+                await listenToVideos();
                 document.getElementById('uploadForm').reset();
                 toggleAdminModal();
                 alert(isFutureSchedule
@@ -3957,7 +3832,7 @@
             try {
                 const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                const newVideoData = {
+                await set(newVideoRef, {
                     series,
                     ep,
                     type,
@@ -3970,9 +3845,7 @@
                     publishAt: publishAt,
                     scheduledPublished: isFutureSchedule ? false : true,
                     createdAt: effectiveTime
-                };
-                await set(newVideoRef, newVideoData);
-                autoBackupVideoRecord(newVideoRef.key, newVideoData);
+                });
 
                 if (!isFutureSchedule) {
                     const existingEpisodes = window.videos.filter(v => v.series === series);
@@ -3986,6 +3859,7 @@
                     sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
                 }
 
+                await listenToVideos();
                 closeQuickAddEpModal();
                 alert(isFutureSchedule
                     ? `⏰ បានកំណត់ម៉ោងបង្ហោះ ${ep} សម្រាប់រឿង "${series}" នៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
@@ -4071,7 +3945,19 @@
             seriesList = [...hotSeries, ...normalSeries];
 
             if (seriesList.length === 0) {
-                grid.innerHTML = `<p style="color: #666; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">គ្មានវីដេអូរឿងទេ</p>`;
+                if (window.isVideosLoading) {
+                    grid.innerHTML = `<p style="color: #facc15; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">⏳ កំពុងទាញទិន្នន័យរឿងពីប្រព័ន្ធ សូមរង់ចាំបន្តិច...</p>`;
+                } else if (window.videosLoadError) {
+                    grid.innerHTML = `<div style="color: #ef4444; grid-column: 1/-1; text-align: center; padding: 30px 12px; font-size: 0.85rem;">
+                        <p>⚠️ មិនអាចទាញទិន្នន័យរឿងបានទេ (${window.videosLoadError})</p>
+                        <button onclick="listenToVideos()" style="margin-top: 10px; background: #E50914; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">🔄 សាកល្បងម្ដងទៀត</button>
+                    </div>`;
+                } else {
+                    grid.innerHTML = `<div style="color: #888; grid-column: 1/-1; text-align: center; padding: 30px 12px; font-size: 0.85rem;">
+                        <p>គ្មានវីដេអូរឿងទេ</p>
+                        <button onclick="listenToVideos()" style="margin-top: 10px; background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">🔄 ផ្ទុកឡើងវិញ</button>
+                    </div>`;
+                }
                 return;
             }
 
@@ -4751,6 +4637,7 @@
                     for (let ep of toDelete) {
                         await remove(ref(db, 'videos/' + ep.id));
                     }
+                    await listenToVideos();
                     alert("បានលុបរឿងជោគជ័យ!");
                 } catch (err) {
                     alert("កំហុស៖ " + err.message);
@@ -4826,6 +4713,7 @@
             };
             try {
                 await update(ref(db, 'videos/' + id), updatedData);
+                await listenToVideos();
                 closeEditModal();
                 renderAdminAllEpisodesList();
                 const currentSeriesTitle = document.getElementById('seriesModalTitle').innerText;
