@@ -19,6 +19,16 @@
             margin: 0;
             padding: 0;
             font-family: 'Kantumruy Pro', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button,
+        a,
+        .thumbnail-box,
+        .video-details,
+        .episode-thumb-card,
+        .suggestion-item {
+            touch-action: manipulation;
         }
 
         body {
@@ -29,17 +39,17 @@
             position: relative;
             user-select: none;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         header {
             position: sticky;
             top: 0;
             z-index: 50;
-            background-color: rgba(18, 18, 18, 0.95);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background-color: rgba(18, 18, 18, 0.97);
             border-bottom: 1px solid #2a2a2a;
             padding: 12px 16px;
+            transform: translateZ(0);
         }
 
         .header-container {
@@ -318,11 +328,11 @@
             content: '';
             position: absolute;
             inset: -2px;
-            background: linear-gradient(45deg, #d97706, #facc15, #fef08a, #facc15, #d97706);
-            background-size: 400%;
+            background: linear-gradient(90deg, #d97706, #facc15, #fef08a, #facc15, #d97706);
             z-index: -1;
             border-radius: 11px;
-            animation: ledGlow 4s linear infinite;
+            will-change: opacity;
+            animation: ledGlow 2.8s ease-in-out infinite;
         }
 
         .btn-how-to-buy::after {
@@ -335,16 +345,12 @@
         }
 
         @keyframes ledGlow {
-            0% {
-                background-position: 0% 50%;
+            0%, 100% {
+                opacity: 0.65;
             }
 
             50% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: 0% 50%;
+                opacity: 1;
             }
         }
 
@@ -525,6 +531,9 @@
             position: relative;
             display: flex;
             flex-direction: column;
+            contain: layout style paint;
+            content-visibility: auto;
+            contain-intrinsic-size: 180px 180px;
         }
 
         .thumbnail-box {
@@ -577,13 +586,12 @@
             position: absolute;
             bottom: 4px;
             left: 4px;
-            background-color: rgba(37, 99, 235, 0.92);
+            background-color: rgba(37, 99, 235, 0.94);
             color: #ffffff;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 0.58rem;
             font-weight: 700;
-            backdrop-filter: blur(4px);
             max-width: calc(100% - 8px);
             white-space: nowrap;
             overflow: hidden;
@@ -655,18 +663,17 @@
             width: 100vw;
             height: 100vh;
             height: 100dvh;
-            overflow-y: auto;
+            overflow: hidden;
         }
 
         .series-modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 20px;
+            padding: 10px 16px;
             background-color: #181818;
             border-bottom: 1px solid #2a2a2a;
-            position: sticky;
-            top: 0;
+            flex-shrink: 0;
             z-index: 30;
         }
 
@@ -692,15 +699,22 @@
             max-width: 1400px;
             margin: 0 auto;
             flex: 1;
+            min-height: 0;
+            overflow: hidden;
         }
 
         @media (min-width: 1024px) {
+            .series-modal-overlay {
+                overflow-y: auto;
+            }
+
             .series-modal-body-wrapper {
                 display: grid;
                 grid-template-columns: 1fr 380px;
                 gap: 20px;
                 padding: 20px;
                 align-items: start;
+                overflow: visible;
             }
         }
 
@@ -708,6 +722,9 @@
             display: flex;
             flex-direction: column;
             width: 100%;
+            flex-shrink: 0;
+            z-index: 20;
+            background-color: #121212;
         }
 
         .series-player-container {
@@ -995,9 +1012,10 @@
         }
 
         .series-info-box {
-            padding: 14px 16px;
+            padding: 10px 14px;
             border-bottom: 1px solid #2a2a2a;
             background-color: #161616;
+            flex-shrink: 0;
         }
 
         @media (min-width: 1024px) {
@@ -1009,8 +1027,12 @@
         }
 
         .series-episodes-area {
-            padding: 16px;
+            padding: 14px 16px 32px;
             flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
             background-color: #121212;
         }
 
@@ -1021,6 +1043,7 @@
                 border-radius: 12px;
                 max-height: calc(100vh - 100px);
                 overflow-y: auto;
+                padding: 16px;
             }
         }
 
@@ -1053,6 +1076,9 @@
             display: flex;
             flex-direction: column;
             position: relative;
+            contain: layout style paint;
+            content-visibility: auto;
+            contain-intrinsic-size: 160px 135px;
         }
 
         @media (min-width: 1024px) {
@@ -1185,7 +1211,65 @@
             padding: 20px;
             position: relative;
             max-height: 90vh;
+            max-height: 90dvh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .admin-list-row {
+            contain: layout style paint;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 56px;
+        }
+
+        .btn-load-more {
+            width: 100%;
+            background: #252525;
+            border: 1px solid #3f3f46;
+            color: #facc15;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background-color 0.15s;
+        }
+
+        .btn-load-more:active {
+            background: #333;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            background: rgba(24, 24, 27, 0.96);
+            color: #fff;
+            border: 1px solid #facc15;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 100000;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
 
         .btn-close-modal {
@@ -1393,35 +1477,29 @@
             }
         }
 
-        /* Click Ripple Effect */
+        /* Click Ripple Effect (GPU-only transform + opacity) */
         .click-ripple {
             position: fixed;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.7);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.45);
             pointer-events: none;
-            transform: translate(-50%, -50%) scale(0.2);
-            animation: rippleExpand 0.55s ease-out forwards;
+            will-change: transform, opacity;
+            transform: translate3d(-50%, -50%, 0) scale(0.15);
+            animation: rippleExpand 0.42s ease-out forwards;
             z-index: 99999;
         }
 
         @keyframes rippleExpand {
             0% {
-                width: 10px;
-                height: 10px;
-                opacity: 0.9;
-                transform: translate(-50%, -50%) scale(0.2);
-            }
-
-            50% {
-                opacity: 0.6;
+                opacity: 0.85;
+                transform: translate3d(-50%, -50%, 0) scale(0.15);
             }
 
             100% {
-                width: 70px;
-                height: 70px;
                 opacity: 0;
-                transform: translate(-50%, -50%) scale(1.5);
+                transform: translate3d(-50%, -50%, 0) scale(1.25);
             }
         }
     </style>
@@ -1757,6 +1835,16 @@
                         </button>
                     </div>
                 </div>
+
+                <div class="vip-action-card" style="border-color: rgba(56, 189, 248, 0.5);">
+                    <h4 style="color: #38bdf8;">💾 ទាញ Backup & ស្ដារទិន្នន័យ (ការពារបាត់រឿង)</h4>
+                    <p>ចុចទាញយកឯកសារ Backup ទុកក្នុងទូរស័ព្ទ/កុំព្យូទ័រ (រឿងទាំងអស់ + សមាជិក VIP + Banner)។</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button type="button" onclick="downloadFullBackup()" class="btn-submit" style="background-color: #2563eb; margin-top: 0;">💾 ទាញ Backup</button>
+                        <button type="button" onclick="document.getElementById('backupFileInput').click()" class="btn-submit" style="background-color: #eab308; color: #000; margin-top: 0;">♻️ ស្ដារពី Backup</button>
+                    </div>
+                    <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="restoreFromBackupFile(event)">
+                </div>
             </div>
 
             <div id="adminTabStats" class="hidden">
@@ -1777,7 +1865,7 @@
 
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminWatchHistorySearch" oninput="renderAdminWatchHistoryList()"
+                    <input type="text" id="adminWatchHistorySearch" oninput="debouncedRender('watchHistory', renderAdminWatchHistoryList)"
                         placeholder="ស្វែងរកឈ្មោះអតិថិជន ដើម្បីមើលប្រវត្តិរឿង..." class="search-input"
                         autocomplete="off">
                 </div>
@@ -1848,7 +1936,7 @@
             <div id="adminTabEpisodes" class="hidden">
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminEpisodeSearchInput" oninput="renderAdminAllEpisodesList()"
+                    <input type="text" id="adminEpisodeSearchInput" oninput="debouncedRender('episodes', renderAdminAllEpisodesList)"
                         placeholder="ស្វែងរកឈ្មោះរឿង ឬភាគដើម្បីកែប្រែ/លុប..." class="search-input" autocomplete="off">
                 </div>
                 <h4 style="font-size: 0.85rem; color: #bbb; margin-bottom: 10px;">📋 បញ្ជីភាគវីដេអូសរុប៖</h4>
@@ -1859,7 +1947,7 @@
             <div id="adminTabMembers" class="hidden">
                 <div class="search-box-wrap" style="margin-bottom: 12px;">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="adminMemberSearchInput" oninput="renderAdminMemberList()"
+                    <input type="text" id="adminMemberSearchInput" oninput="debouncedRender('members', renderAdminMemberList)"
                         placeholder="ស្វែងរកឈ្មោះសមាជិកតាម Username..." class="search-input" autocomplete="off">
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -2014,10 +2102,23 @@
                     </form>
                 </div>
 
-                <div id="vipUserList" style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px;"></div>
+                <div style="margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h4 style="font-size: 0.82rem; color: #facc15;">👑 បញ្ជីសមាជិក VIP កំពុងសកម្ម៖</h4>
+                        <span id="vipUserListCountBadge" style="font-size: 0.7rem; color: #facc15; background: rgba(250,204,21,0.12); padding: 2px 8px; border-radius: 6px;"></span>
+                    </div>
+                    <div class="search-box-wrap" style="margin-bottom: 8px;">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="vipUserSearchInput" oninput="debouncedRender('vipUsers', renderVipUserList)"
+                            placeholder="ស្វែងរក Username សមាជិក VIP..." class="search-input" autocomplete="off">
+                    </div>
+                    <div id="vipUserList" style="display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain;"></div>
+                </div>
             </div>
         </div>
     </div>
+
+    <div id="toastBanner" class="toast-banner"></div>
 
     <!-- Edit Video Modal -->
     <div id="editVideoModal" class="modal-overlay hidden">
@@ -2092,6 +2193,71 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
+        window.downloadFullBackup = async function () {
+            if (!isUserAdmin()) return;
+            showToast('⏳ កំពុងទាញទិន្នន័យ Backup...');
+            try {
+                const [vSnap, uSnap, bSnap] = await Promise.all([
+                    get(ref(db, 'videos')),
+                    get(ref(db, 'users')),
+                    get(ref(db, 'banners'))
+                ]);
+                const backupObj = {
+                    exportedAt: new Date().toISOString(),
+                    videos: vSnap.exists() ? vSnap.val() : {},
+                    users: uSnap.exists() ? uSnap.val() : {},
+                    banners: bSnap.exists() ? bSnap.val() : []
+                };
+                const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const d = new Date();
+                a.href = url;
+                a.download = `dekmerl-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('💾 ទាញ Backup រួចរាល់!');
+            } catch (err) {
+                showToast('❌ ទាញ Backup មិនបាន៖ ' + err.message, true);
+            }
+        };
+
+        window.restoreFromBackupFile = async function (e) {
+            if (!isUserAdmin()) return;
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!parsed || typeof parsed !== 'object' || (!parsed.videos && !parsed.users)) {
+                    showToast('❌ ឯកសារ Backup មិនត្រឹមត្រូវទេ!', true);
+                    return;
+                }
+                const vCount = parsed.videos ? Object.keys(parsed.videos).length : 0;
+                const uCount = parsed.users ? Object.keys(parsed.users).length : 0;
+                if (!confirm(`♻️ តើអ្នកពិតជាចង់ស្ដារទិន្នន័យពី Backup នេះមែនទេ?\n- វីដេអូ: ${vCount} ភាគ\n- សមាជិក: ${uCount} នាក់`)) {
+                    return;
+                }
+                showToast('⏳ កំពុងស្ដារទិន្នន័យ...');
+                if (parsed.videos) {
+                    const vUpdates = {};
+                    Object.entries(parsed.videos).forEach(([k, val]) => {
+                        if (val && typeof val === 'object') vUpdates[`videos/${k}`] = val;
+                    });
+                    await batchFirebaseUpdates(vUpdates, 300);
+                }
+                if (parsed.users) await update(ref(db, 'users'), parsed.users);
+                if (parsed.banners) await set(ref(db, 'banners'), parsed.banners);
+                await listenToVideos();
+                showToast(`♻️ ស្ដារទិន្នន័យជោគជ័យ (${vCount} ភាគ)!`);
+            } catch (err) {
+                showToast('❌ ស្ដារមិនបាន៖ ' + err.message, true);
+            }
+        };
+
         const superAdminTelegram = "@ktyofficial169".toLowerCase().trim();
         const secondAdminTelegram = "@rienml1".toLowerCase().trim();
 
@@ -2120,7 +2286,50 @@
             return { durationMs: safeAmount * 24 * 60 * 60 * 1000, label: `${safeAmount} ថ្ងៃ` };
         }
 
+        let toastTimer = null;
+        window.showToast = function (msg, isError = false) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.borderColor = isError ? '#ef4444' : '#facc15';
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 3200);
+        };
+
+        const debounceTimers = {};
+        window.debouncedRender = function (key, fn, delay = 180) {
+            clearTimeout(debounceTimers[key]);
+            debounceTimers[key] = setTimeout(() => {
+                if (typeof fn === 'function') fn(true);
+            }, delay);
+        };
+
+        window.activeAdminTab = 'status';
+        window.listLimits = {
+            vipUsers: 30,
+            members: 40,
+            watchHistory: 25,
+            vipRank: 40,
+            publicVipRank: 40,
+            episodes: 50
+        };
+
+        window.loadMoreList = function (key, step, renderFnName) {
+            window.listLimits[key] = (window.listLimits[key] || step) + step;
+            if (typeof window[renderFnName] === 'function') {
+                window[renderFnName](false);
+            }
+        };
+
+        let activeRipples = 0;
         function createClickRipple(e) {
+            if (activeRipples >= 2) return;
+            const target = e.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+
             let clientX, clientY;
             if (e.touches && e.touches.length > 0) {
                 clientX = e.touches[0].clientX;
@@ -2132,8 +2341,9 @@
 
             if (!clientX && !clientY) return;
 
+            activeRipples++;
             const circle = document.createElement('div');
-            circle.classList.add('click-ripple');
+            circle.className = 'click-ripple';
             circle.style.left = `${clientX}px`;
             circle.style.top = `${clientY}px`;
 
@@ -2141,7 +2351,8 @@
 
             setTimeout(() => {
                 circle.remove();
-            }, 600);
+                activeRipples = Math.max(0, activeRipples - 1);
+            }, 450);
         }
 
         window.addEventListener('pointerdown', createClickRipple, { passive: true });
@@ -2454,6 +2665,26 @@
             } catch (e) {}
         }
 
+        let usersUiSyncTimer = null;
+
+        function scheduleAdminUsersUISync() {
+            if (usersUiSyncTimer) return;
+            usersUiSyncTimer = setTimeout(() => {
+                usersUiSyncTimer = null;
+                const adminModal = document.getElementById('adminModal');
+                if (adminModal && !adminModal.classList.contains('hidden')) {
+                    renderActiveAdminTab();
+                }
+                const publicModal = document.getElementById('publicVipRankModal');
+                if (publicModal && !publicModal.classList.contains('hidden')) {
+                    renderPublicVipRankingsList(false);
+                }
+                if (window.currentUserTgObj) {
+                    renderTelegramLoginWidget();
+                }
+            }, 1200);
+        }
+
         function listenToUsers() {
             if (isUserAdmin()) {
                 const usersRef = ref(db, 'users');
@@ -2461,26 +2692,17 @@
                     const data = snapshot.val();
                     if (data) {
                         window.dbUsersList = data;
-                        if (!document.getElementById('adminModal').classList.contains('hidden')) {
-                            renderAdminMemberList();
-                            renderAdminWatchHistoryList();
-                            renderVipRankingsList();
-                            renderVipUserList();
-                            updateStatsUI();
-                        }
-                        if (!document.getElementById('publicVipRankModal').classList.contains('hidden')) {
-                            renderPublicVipRankingsList();
-                        }
-                        if (window.currentUserTgObj) {
-                            renderTelegramLoginWidget();
-                        }
+                        scheduleAdminUsersUISync();
                     }
                 });
 
                 const visitsRef = ref(db, 'analytics/totalVisits');
                 onValue(visitsRef, (snapshot) => {
                     window.totalVisits = snapshot.val() || 0;
-                    updateStatsUI();
+                    const adminModal = document.getElementById('adminModal');
+                    if (adminModal && !adminModal.classList.contains('hidden') && window.activeAdminTab === 'stats') {
+                        updateStatsUI();
+                    }
                 });
             } else if (window.currentUserTgObj && window.currentUserTgObj.username) {
                 const cleanUserKey = window.currentUserTgObj.username.replace(/[^a-zA-Z0-9_]/g, '');
@@ -2508,11 +2730,15 @@
             if (onlineEl) onlineEl.innerText = onlineCount;
         }
 
+        let lastRenderedBannerKey = '';
         function renderBanners() {
             const track = document.getElementById('carouselSlides');
             if (!track) return;
-            track.innerHTML = window.bannerImages.map(imgUrl => `
-                <div class="slide"><img src="${imgUrl}" alt="Banner" loading="lazy"></div>
+            const key = (window.bannerImages || []).join('|');
+            if (key === lastRenderedBannerKey && track.children.length > 0) return;
+            lastRenderedBannerKey = key;
+            track.innerHTML = window.bannerImages.map((imgUrl, idx) => `
+                <div class="slide"><img src="${imgUrl}" alt="Banner" decoding="async"${idx === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></div>
             `).join('');
         }
 
@@ -2546,9 +2772,13 @@
             if (!slides) return;
             if (bannerCarouselInterval) clearInterval(bannerCarouselInterval);
             bannerCarouselInterval = setInterval(() => {
+                if (document.hidden) return;
+                const adminOpen = !document.getElementById('adminModal')?.classList.contains('hidden');
+                const seriesOpen = !document.getElementById('seriesModal')?.classList.contains('hidden');
+                if (adminOpen || seriesOpen) return;
                 if (window.bannerImages && window.bannerImages.length > 0) {
                     window.currentBannerSlide = ((window.currentBannerSlide || 0) + 1) % window.bannerImages.length;
-                    slides.style.transform = `translateX(-${window.currentBannerSlide * 100}%)`;
+                    slides.style.transform = `translate3d(-${window.currentBannerSlide * 100}%, 0, 0)`;
                 }
             }, 5000);
         }
@@ -2711,10 +2941,13 @@
                 checkVipExpiryBackground();
                 setInterval(checkVipExpiryBackground, 60000);
             }
-            setInterval(() => {
-                processDueScheduledVideos();
-                expireOldHotVideos();
-                renderVideos();
+            setInterval(async () => {
+                if (document.hidden) return;
+                const changedScheduled = await processDueScheduledVideos();
+                const changedHot = await expireOldHotVideos();
+                if (changedScheduled || changedHot) {
+                    renderVideos();
+                }
             }, 30000);
 
             setInterval(() => {
@@ -2744,6 +2977,7 @@
             }
         });
 
+        let lastTelegramWidgetHtml = '';
         function renderTelegramLoginWidget() {
             const container = document.getElementById('telegramLoginButton');
             if (!container) return;
@@ -2770,20 +3004,24 @@
 
                 const vipBadgeImgUrl = "https://cdn.phototourl.com/member/2026-11-01-e61463f0-b32c-4bac-a34a-141510e20296.png";
 
-                container.innerHTML = `
+                const nextHtml = `
                     <div style="display: flex; align-items: center; gap: 6px; background-color: #1e1e1e; border: 1px solid ${hasVip ? '#facc15' : '#333'}; padding: 4px 8px; border-radius: 20px;">
-                        <img src="${window.currentUserTgObj.photo_url || 'https://via.placeholder.com/28'}" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #444;" alt="Avatar">
+                        <img src="${window.currentUserTgObj.photo_url || 'https://via.placeholder.com/28'}" decoding="async" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #444;" alt="Avatar">
                         <i class="fa-brands fa-telegram" style="color: #229ED9; font-size: 1.1rem; margin-right: 2px;"></i>
                         ${isDeveloper ? '<span style="color: red; font-weight: bold; font-size: 0.75rem;">Developer</span>' : ''}
                         ${hasVip && !isDeveloper ? `
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <img src="${vipBadgeImgUrl}" style="height: 22px; object-fit: contain;" alt="VIP">
+                                <img src="${vipBadgeImgUrl}" decoding="async" style="height: 22px; object-fit: contain;" alt="VIP">
                                 ${vipCountdownText ? `<span style="font-size: 0.6rem; color: #facc15; font-weight: bold;">(នៅសល់ ${vipCountdownText})</span>` : ''}
                             </div>
                         ` : ''}
                         <button onclick="logoutUser()" style="background: rgba(255,255,255,0.08); border: none; color: #ff4d4d; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; margin-left: 2px;" title="ចាកចេញ"><i class="fa-solid fa-right-from-bracket" style="font-size: 0.75rem;"></i></button>
                     </div>
                 `;
+                if (nextHtml !== lastTelegramWidgetHtml) {
+                    lastTelegramWidgetHtml = nextHtml;
+                    container.innerHTML = nextHtml;
+                }
             } else {
                 if (container.querySelector('script') || container.querySelector('iframe')) return;
 
@@ -2883,16 +3121,17 @@
             document.getElementById('publicVipRankModal').classList.add('hidden');
         }
 
-        function renderPublicVipRankingsList() {
+        window.renderPublicVipRankingsList = function (resetLimit = true) {
             const container = document.getElementById('publicVipRankingsContainer');
             if (!container) return;
+            if (resetLimit) window.listLimits.publicVipRank = 40;
 
             let vipUsersArr = [];
             const now = Date.now();
 
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && Number(u.vipExpiry) > now) {
+                    if (u && u.vipExpiry && Number(u.vipExpiry) > now) {
                         const exp = Number(u.vipExpiry);
                         vipUsersArr.push({
                             username: u.username,
@@ -2913,8 +3152,11 @@
             }
 
             const vipBadgeImgUrl = "https://cdn.phototourl.com/member/2026-11-01-e61463f0-b32c-4bac-a34a-141510e20296.png";
+            const limit = window.listLimits.publicVipRank || 40;
+            const visible = vipUsersArr.slice(0, limit);
+            const remaining = vipUsersArr.length - visible.length;
 
-            container.innerHTML = vipUsersArr.map((item, index) => {
+            let html = visible.map((item, index) => {
                 const rankNum = index + 1;
                 const timeStr = formatTimeRemaining(item.expiry);
                 let rankColor = "#aaa";
@@ -2923,14 +3165,14 @@
                 else if (rankNum === 3) rankColor = "#b45309";
 
                 return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
+                    <div class="admin-list-row" style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
                         <div style="display: flex; align-items: center; gap: 12px; overflow: hidden;">
                             <div style="font-size: 0.9rem; font-weight: bold; color: ${rankColor}; min-width: 24px; text-align: center;">#${rankNum}</div>
-                            <img src="${item.photo_url || 'https://via.placeholder.com/32'}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
+                            <img src="${item.photo_url || 'https://via.placeholder.com/32'}" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
                             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     <span style="color: #fff; font-weight: bold; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis;">${item.username}</span>
-                                    <img src="${vipBadgeImgUrl}" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">
+                                    <img src="${vipBadgeImgUrl}" loading="lazy" decoding="async" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">
                                 </div>
                                 <div style="color: #888; font-size: 0.6rem; overflow: hidden; text-overflow: ellipsis;">ឈ្មោះ: ${item.first_name || 'គ្មាន'}</div>
                             </div>
@@ -2941,19 +3183,54 @@
                     </div>
                 `;
             }).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('publicVipRank', 40, 'renderPublicVipRankingsList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} នាក់)</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderActiveAdminTab(resetLimits = false) {
+            const tab = window.activeAdminTab || 'status';
+            if (tab === 'status') {
+                applyMaintenanceModeUI();
+            } else if (tab === 'stats') {
+                updateStatsUI();
+                renderAdminWatchHistoryList(resetLimits);
+            } else if (tab === 'vipRank') {
+                renderVipRankingsList(resetLimits);
+            } else if (tab === 'episodes') {
+                renderAdminAllEpisodesList(resetLimits);
+            } else if (tab === 'members') {
+                renderAdminMemberList(resetLimits);
+            } else if (tab === 'banners') {
+                for (let i = 1; i <= 8; i++) {
+                    const el = document.getElementById(`bannerUrl${i}`);
+                    if (el) el.value = window.bannerImages[i - 1] || '';
+                }
+            } else if (tab === 'vip') {
+                renderVipSettingsForm();
+            } else if (tab === 'users') {
+                renderVipUserList(resetLimits);
+            }
         }
 
         window.toggleAdminModal = function () {
-            document.getElementById('adminModal').classList.toggle('hidden');
-            renderAdminWatchHistoryList();
-            renderAdminMemberList();
-            renderVipRankingsList();
-            renderVipUserList();
-            updateStatsUI();
-            applyMaintenanceModeUI();
+            const modal = document.getElementById('adminModal');
+            if (!modal) return;
+            const willOpen = modal.classList.contains('hidden');
+            modal.classList.toggle('hidden');
+            if (willOpen) {
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => renderActiveAdminTab(true));
+            } else {
+                const seriesOpen = !document.getElementById('seriesModal')?.classList.contains('hidden');
+                if (!seriesOpen) document.body.style.overflow = '';
+            }
         }
 
         window.switchAdminTab = function (tabName) {
+            window.activeAdminTab = tabName;
             document.getElementById('adminTabStatus').classList.add('hidden');
             document.getElementById('adminTabStats').classList.add('hidden');
             document.getElementById('adminTabVipRank').classList.add('hidden');
@@ -2974,57 +3251,36 @@
             document.getElementById('tabVipBtn').classList.remove('active-tab');
             document.getElementById('tabUsersBtn').classList.remove('active-tab');
 
-            if (tabName === 'status') {
-                document.getElementById('adminTabStatus').classList.remove('hidden');
-                document.getElementById('tabStatusBtn').classList.add('active-tab');
-                applyMaintenanceModeUI();
-            } else if (tabName === 'stats') {
-                document.getElementById('adminTabStats').classList.remove('hidden');
-                document.getElementById('tabStatsBtn').classList.add('active-tab');
-                renderAdminWatchHistoryList();
-                updateStatsUI();
-            } else if (tabName === 'vipRank') {
-                document.getElementById('adminTabVipRank').classList.remove('hidden');
-                document.getElementById('tabVipRankBtn').classList.add('active-tab');
-                renderVipRankingsList();
-            } else if (tabName === 'upload') {
-                document.getElementById('adminTabUpload').classList.remove('hidden');
-                document.getElementById('tabUploadBtn').classList.add('active-tab');
-            } else if (tabName === 'episodes') {
-                document.getElementById('adminTabEpisodes').classList.remove('hidden');
-                document.getElementById('tabEpisodesBtn').classList.add('active-tab');
-                renderAdminAllEpisodesList();
-            } else if (tabName === 'members') {
-                document.getElementById('adminTabMembers').classList.remove('hidden');
-                document.getElementById('tabMembersBtn').classList.add('active-tab');
-                renderAdminMemberList();
-            } else if (tabName === 'banners') {
-                document.getElementById('adminTabBanners').classList.remove('hidden');
-                document.getElementById('tabBannersBtn').classList.add('active-tab');
-                for (let i = 1; i <= 8; i++) {
-                    const el = document.getElementById(`bannerUrl${i}`);
-                    if (el) el.value = window.bannerImages[i - 1] || '';
-                }
-            } else if (tabName === 'vip') {
-                document.getElementById('adminTabVip').classList.remove('hidden');
-                document.getElementById('tabVipBtn').classList.add('active-tab');
-                renderVipSettingsForm();
-            } else if (tabName === 'users') {
-                document.getElementById('adminTabUsers').classList.remove('hidden');
-                document.getElementById('tabUsersBtn').classList.add('active-tab');
-                renderVipUserList();
+            const tabMap = {
+                status: ['adminTabStatus', 'tabStatusBtn'],
+                stats: ['adminTabStats', 'tabStatsBtn'],
+                vipRank: ['adminTabVipRank', 'tabVipRankBtn'],
+                upload: ['adminTabUpload', 'tabUploadBtn'],
+                episodes: ['adminTabEpisodes', 'tabEpisodesBtn'],
+                members: ['adminTabMembers', 'tabMembersBtn'],
+                banners: ['adminTabBanners', 'tabBannersBtn'],
+                vip: ['adminTabVip', 'tabVipBtn'],
+                users: ['adminTabUsers', 'tabUsersBtn']
+            };
+
+            const target = tabMap[tabName];
+            if (target) {
+                document.getElementById(target[0]).classList.remove('hidden');
+                document.getElementById(target[1]).classList.add('active-tab');
             }
+            requestAnimationFrame(() => renderActiveAdminTab(true));
         }
 
-        window.renderAdminWatchHistoryList = function () {
+        window.renderAdminWatchHistoryList = function (resetLimit = true) {
             const container = document.getElementById('adminWatchHistoryContainer');
             if (!container) return;
+            if (resetLimit) window.listLimits.watchHistory = 25;
 
             const searchQuery = (document.getElementById('adminWatchHistorySearch')?.value || '').toLowerCase().trim();
-            let usersArr = Object.values(window.dbUsersList || {});
+            let usersArr = Object.values(window.dbUsersList || {}).filter(Boolean);
 
             if (searchQuery !== '') {
-                usersArr = usersArr.filter(u => u.username.toLowerCase().includes(searchQuery) || (u.first_name && u.first_name.toLowerCase().includes(searchQuery)));
+                usersArr = usersArr.filter(u => (u.username || '').toLowerCase().includes(searchQuery) || (u.first_name && u.first_name.toLowerCase().includes(searchQuery)));
             }
 
             const now = Date.now();
@@ -3049,32 +3305,40 @@
                 return;
             }
 
-            container.innerHTML = usersArr.map(u => {
+            const limit = window.listLimits.watchHistory || 25;
+            const visible = usersArr.slice(0, limit);
+            const remaining = usersArr.length - visible.length;
+
+            let html = visible.map(u => {
                 const isOnline = u.lastSeen && (now - u.lastSeen < 3 * 60 * 1000);
                 const isWatching = isOnline && u.currentlyWatching && u.currentlyWatching !== "";
 
                 const historyItems = u.watchHistory ? Object.values(u.watchHistory) : [];
                 historyItems.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                const recentHistory = historyItems.slice(0, 10);
 
                 let historyHTML = '';
-                if (historyItems.length > 0) {
-                    historyHTML = historyItems.map(h => `
+                if (recentHistory.length > 0) {
+                    historyHTML = recentHistory.map(h => `
                         <div style="font-size: 0.7rem; color: #aaa; background: #181818; padding: 4px 8px; border-radius: 4px; margin-top: 4px;">
                             🎬 <span style="color: #fff; font-weight: bold;">${h.series}</span> — <span style="color: #facc15;">${h.lastEp}</span>
                         </div>
                     `).join('');
+                    if (historyItems.length > 10) {
+                        historyHTML += `<div style="font-size: 0.65rem; color: #777; margin-top: 4px;">... និង ${historyItems.length - 10} រឿងផ្សេងទៀត</div>`;
+                    }
                 } else {
                     historyHTML = `<div style="font-size: 0.7rem; color: #666; margin-top: 4px;">មិនទាន់មានប្រវត្តិមើលរឿងនៅឡើយ</div>`;
                 }
 
                 return `
-                    <div style="background-color: #121212; border: 1px solid ${isWatching ? '#22c55e' : '#2a2a2a'}; border-radius: 10px; padding: 10px;">
+                    <div class="admin-list-row" style="background-color: #121212; border: 1px solid ${isWatching ? '#22c55e' : '#2a2a2a'}; border-radius: 10px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <img src="${u.photo_url || 'https://via.placeholder.com/32'}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;" alt="Avatar">
+                                <img src="${u.photo_url || 'https://via.placeholder.com/32'}" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;" alt="Avatar">
                                 <div>
                                     <div style="font-size: 0.8rem; font-weight: bold; color: #fff;">
-                                        ${u.username} ${u.username.toLowerCase().trim() === superAdminTelegram ? '<span style="color: red;">[Developer]</span>' : ''}
+                                        ${u.username} ${(u.username || '').toLowerCase().trim() === superAdminTelegram ? '<span style="color: red;">[Developer]</span>' : ''}
                                     </div>
                                     <div style="font-size: 0.65rem; color: #888;">${u.first_name || 'គ្មានឈ្មោះ'}</div>
                                 </div>
@@ -3090,18 +3354,24 @@
                     </div>
                 `;
             }).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('watchHistory', 25, 'renderAdminWatchHistoryList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} នាក់)</button>`;
+            }
+            container.innerHTML = html;
         }
 
-        window.renderVipRankingsList = function () {
+        window.renderVipRankingsList = function (resetLimit = true) {
             const container = document.getElementById('vipRankingsContainer');
             if (!container) return;
+            if (resetLimit) window.listLimits.vipRank = 40;
 
             let vipUsersArr = [];
             const now = Date.now();
 
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && Number(u.vipExpiry) > now) {
+                    if (u && u.vipExpiry && Number(u.vipExpiry) > now) {
                         const exp = Number(u.vipExpiry);
                         vipUsersArr.push({
                             username: u.username,
@@ -3122,8 +3392,11 @@
             }
 
             const vipBadgeImgUrl = "https://cdn.phototourl.com/member/2026-11-01-e61463f0-b32c-4bac-a34a-141510e20296.png";
+            const limit = window.listLimits.vipRank || 40;
+            const visible = vipUsersArr.slice(0, limit);
+            const remaining = vipUsersArr.length - visible.length;
 
-            container.innerHTML = vipUsersArr.map((item, index) => {
+            let html = visible.map((item, index) => {
                 const rankNum = index + 1;
                 const timeStr = formatTimeRemaining(item.expiry);
                 let rankColor = "#aaa";
@@ -3132,14 +3405,14 @@
                 else if (rankNum === 3) rankColor = "#b45309";
 
                 return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
+                    <div class="admin-list-row" style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${rankNum === 1 ? '#facc15' : '#2a2a2a'}; padding: 10px 14px; border-radius: 10px; height: 56px;">
                         <div style="display: flex; align-items: center; gap: 12px; overflow: hidden;">
                             <div style="font-size: 0.9rem; font-weight: bold; color: ${rankColor}; min-width: 24px; text-align: center;">#${rankNum}</div>
-                            <img src="${item.photo_url || 'https://via.placeholder.com/32'}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
+                            <img src="${item.photo_url || 'https://via.placeholder.com/32'}" loading="lazy" decoding="async" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
                             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     <span style="color: #fff; font-weight: bold; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis;">${item.username}</span>
-                                    <img src="${vipBadgeImgUrl}" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">
+                                    <img src="${vipBadgeImgUrl}" loading="lazy" decoding="async" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">
                                 </div>
                                 <div style="color: #888; font-size: 0.6rem; overflow: hidden; text-overflow: ellipsis;">ឈ្មោះ: ${item.first_name || 'គ្មាន'}</div>
                             </div>
@@ -3150,22 +3423,29 @@
                     </div>
                 `;
             }).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('vipRank', 40, 'renderVipRankingsList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} នាក់)</button>`;
+            }
+            container.innerHTML = html;
         }
 
-        window.renderAdminMemberList = function () {
+        window.renderAdminMemberList = function (resetLimit = true) {
             const container = document.getElementById('adminMemberListContainer');
             const countBadge = document.getElementById('memberCountBadge');
             if (!container) return;
+            if (resetLimit) window.listLimits.members = 40;
 
             const searchQuery = (document.getElementById('adminMemberSearchInput')?.value || '').toLowerCase().trim();
-            let usersArr = Object.values(window.dbUsersList || {});
+            let usersArr = Object.values(window.dbUsersList || {}).filter(Boolean);
 
             if (searchQuery !== '') {
-                usersArr = usersArr.filter(u => u.username.toLowerCase().includes(searchQuery) || (u.first_name && u.first_name.toLowerCase().includes(searchQuery)));
+                usersArr = usersArr.filter(u => (u.username || '').toLowerCase().includes(searchQuery) || (u.first_name && u.first_name.toLowerCase().includes(searchQuery)));
             }
 
+            const now = Date.now();
             if (countBadge) {
-                const totalVipCount = usersArr.filter(u => u.vipExpiry && Number(u.vipExpiry) > Date.now()).length;
+                const totalVipCount = usersArr.filter(u => u.vipExpiry && Number(u.vipExpiry) > now).length;
                 countBadge.innerText = `សរុប: ${usersArr.length}នាក់ | VIP: ${totalVipCount}នាក់`;
             }
 
@@ -3175,24 +3455,27 @@
             }
 
             const vipBadgeImgUrl = "https://cdn.phototourl.com/member/2026-11-01-e61463f0-b32c-4bac-a34a-141510e20296.png";
+            const limit = window.listLimits.members || 40;
+            const visible = usersArr.slice(0, limit);
+            const remaining = usersArr.length - visible.length;
 
-            container.innerHTML = usersArr.map(u => {
+            let html = visible.map(u => {
                 const expiry = Number(u.vipExpiry || 0);
-                const isVip = expiry > Date.now();
-                const isDeveloper = u.username.toLowerCase().trim() === superAdminTelegram;
+                const isVip = expiry > now;
+                const isDeveloper = (u.username || '').toLowerCase().trim() === superAdminTelegram;
                 let timeStr = "";
                 if (isVip) {
                     timeStr = `(សល់ ${formatTimeRemaining(expiry)})`;
                 }
 
                 return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${isVip ? '#facc15' : '#333'}; padding: 8px 12px; border-radius: 10px; height: 56px;">
+                    <div class="admin-list-row" style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid ${isVip ? '#facc15' : '#333'}; padding: 8px 12px; border-radius: 10px; height: 56px;">
                         <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; flex: 1;">
-                            <img src="${u.photo_url || 'https://via.placeholder.com/32'}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
+                            <img src="${u.photo_url || 'https://via.placeholder.com/32'}" loading="lazy" decoding="async" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" alt="Avatar">
                             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     <span style="color: #fff; font-weight: bold; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis;">${u.username}</span>
-                                    ${isDeveloper ? '<span style="color: red; font-weight: bold; font-size: 0.65rem; flex-shrink: 0;">[Developer]</span>' : (isVip ? `<img src="${vipBadgeImgUrl}" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">` : '<span style="font-size: 0.55rem; background: #333; color: #aaa; padding: 1px 5px; border-radius: 4px; flex-shrink: 0;">សមាជិកធម្មតា</span>')}
+                                    ${isDeveloper ? '<span style="color: red; font-weight: bold; font-size: 0.65rem; flex-shrink: 0;">[Developer]</span>' : (isVip ? `<img src="${vipBadgeImgUrl}" loading="lazy" decoding="async" style="height: 16px; object-fit: contain; flex-shrink: 0;" alt="VIP">` : '<span style="font-size: 0.55rem; background: #333; color: #aaa; padding: 1px 5px; border-radius: 4px; flex-shrink: 0;">សមាជិកធម្មតា</span>')}
                                 </div>
                                 <div style="color: #888; font-size: 0.6rem; overflow: hidden; text-overflow: ellipsis;">ឈ្មោះ: ${u.first_name || 'គ្មាន'} ${timeStr}</div>
                             </div>
@@ -3204,6 +3487,11 @@
                     </div>
                 `;
             }).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('members', 40, 'renderAdminMemberList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} នាក់)</button>`;
+            }
+            container.innerHTML = html;
         }
 
         window.quickManageVip = function (username) {
@@ -3216,35 +3504,41 @@
                 const cleanUserKey = username.replace(/[^a-zA-Z0-9_]/g, '');
                 try {
                     await remove(ref(db, 'users/' + cleanUserKey));
+                    if (window.dbUsersList) delete window.dbUsersList[cleanUserKey];
                 } catch (e) { }
 
                 let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
                 delete vipUsers[username];
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(vipUsers));
 
-                renderAdminMemberList();
-                renderVipUserList();
-                renderVipRankingsList();
-                alert("បានលុបជោគជ័យ!");
+                renderActiveAdminTab(false);
+                showToast(`🗑️ បានលុបគណនី ${username} ជោគជ័យ!`);
             }
         }
 
-        window.renderAdminAllEpisodesList = function () {
+        window.renderAdminAllEpisodesList = function (resetLimit = true) {
             const listContainer = document.getElementById('adminAllEpisodesList');
             if (!listContainer) return;
+            if (resetLimit) window.listLimits.episodes = 50;
+
             const searchQuery = (document.getElementById('adminEpisodeSearchInput')?.value || '').toLowerCase().trim();
 
             let list = window.videos;
             if (searchQuery !== '') {
-                list = list.filter(v => v.series.toLowerCase().includes(searchQuery) || v.ep.toLowerCase().includes(searchQuery));
+                list = list.filter(v => (v.series || '').toLowerCase().includes(searchQuery) || (v.ep || '').toLowerCase().includes(searchQuery));
             }
 
             if (list.length === 0) {
                 listContainer.innerHTML = `<p style="font-size: 0.75rem; color: #666; text-align: center; padding: 10px;">មិនទាន់មានភាគវីដេអូ ឬរកមិនឃើញឡើយ។</p>`;
                 return;
             }
-            listContainer.innerHTML = list.map(v => `
-                <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem;">
+
+            const limit = window.listLimits.episodes || 50;
+            const visible = list.slice(0, limit);
+            const remaining = list.length - visible.length;
+
+            let html = visible.map(v => `
+                <div class="admin-list-row" style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem;">
                     <div>
                         <span style="color: #fff; font-weight: bold;">${v.series}</span> - <span style="color: #facc15;">${v.ep}</span>
                         <div style="color: #888; font-size: 0.65rem;">ប្រភេទ: ${v.type || 'រឿងភាគ'} | មើល: ${(v.accessType === 'free' || v.accessType === 'ឥតគិតថ្លៃ') ? 'FREE' : 'VIP'} ${isVideoHotActive(v) ? '| 🔥 HOT' : ''}${isVideoScheduledFuture(v) ? ` | <span style="color:#60a5fa;">⏰ ${formatScheduledLabel(v.publishAt)}</span>` : ''}</div>
@@ -3255,18 +3549,62 @@
                     </div>
                 </div>
             `).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('episodes', 50, 'renderAdminAllEpisodesList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} ភាគ)</button>`;
+            }
+            listContainer.innerHTML = html;
         }
 
         window.deleteEpisode = async function (id) {
             if (confirm(`តើអ្នកពិតជាចង់លុបភាគនេះមែនទេ?`)) {
                 try {
-                    await remove(ref(db, 'videos/' + id));
-                    await listenToVideos();
-                    renderAdminAllEpisodesList();
-                    alert("បានលុបភាគវីដេអូជោគជ័យ!");
+                    await update(ref(db, 'videos/' + id), { isDeleted: true });
+                    window.videos = window.videos.filter(v => v.id !== id);
+                    syncLocalVideosCache();
+                    renderVideos();
+                    renderAdminAllEpisodesList(false);
+                    const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
+                    if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                        openSeriesModal(openModalSeries, false);
+                    }
+                    showToast("🗑️ បានលុបភាគវីដេអូជោគជ័យ!");
                 } catch (err) {
-                    alert("កំហុស៖ " + err.message);
+                    showToast("កំហុស៖ " + err.message, true);
                 }
+            }
+        }
+
+        function setFormSubmitting(form, isBusy, busyLabel) {
+            const btn = form ? form.querySelector('button[type="submit"]') : null;
+            if (!btn) return null;
+            if (isBusy) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = busyLabel || '⏳ កំពុងដំណើរការ...';
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+            }
+            return btn;
+        }
+
+        async function batchFirebaseUpdates(updatesObj, chunkKeys = 400, onProgress = null) {
+            const keys = Object.keys(updatesObj);
+            if (keys.length === 0) return;
+            if (keys.length <= chunkKeys) {
+                await update(ref(db), updatesObj);
+                return;
+            }
+            for (let i = 0; i < keys.length; i += chunkKeys) {
+                const slice = keys.slice(i, i + chunkKeys);
+                const chunk = {};
+                for (let k of slice) chunk[k] = updatesObj[k];
+                await update(ref(db), chunk);
+                if (typeof onProgress === 'function') {
+                    onProgress(Math.min(i + chunkKeys, keys.length), keys.length);
+                }
+                await new Promise(r => setTimeout(r, 0));
             }
         }
 
@@ -3274,7 +3612,9 @@
             e.preventDefault();
             if (!isUserAdmin()) return;
 
+            const form = e.target;
             let tgUser = document.getElementById('targetTgUser').value.toLowerCase().trim();
+            if (!tgUser) return;
             if (!tgUser.startsWith('@')) tgUser = '@' + tgUser;
 
             const amount = document.getElementById('vipAmountValue').value;
@@ -3287,6 +3627,7 @@
             const existingExpiry = existingUser && Number(existingUser.vipExpiry) > now ? Number(existingUser.vipExpiry) : now;
             const expiryTime = existingExpiry + durationMs;
 
+            setFormSubmitting(form, true, '⏳ កំពុងផ្ដល់ VIP...');
             try {
                 await update(ref(db, 'users/' + cleanUserKey), {
                     username: tgUser,
@@ -3294,22 +3635,29 @@
                     notifiedExpired: false
                 });
 
+                if (!window.dbUsersList) window.dbUsersList = {};
+                window.dbUsersList[cleanUserKey] = {
+                    ...(window.dbUsersList[cleanUserKey] || {}),
+                    username: tgUser,
+                    vipExpiry: expiryTime,
+                    notifiedExpired: false
+                };
+
                 let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
                 vipUsers[tgUser] = expiryTime;
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(vipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-
-                await sendVipTelegramAlert(`💎 **ដំណឹងបញ្ជាក់ការផ្ដល់សិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${tgUser}\n⏳ រយៈពេល: ${unitLabel}\n👑 អ្នកគ្រប់គ្រងអនុម័ត: ${adminName}\n📅 ថ្ងៃផុតកំណត់: ${new Date(expiryTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+                sendVipTelegramAlert(`💎 **ដំណឹងបញ្ជាក់ការផ្ដល់សិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${tgUser}\n⏳ រយៈពេល: ${unitLabel}\n👑 អ្នកគ្រប់គ្រងអនុម័ត: ${adminName}\n📅 ថ្ងៃផុតកំណត់: ${new Date(expiryTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
 
                 document.getElementById('targetTgUser').value = "";
-                renderVipUserList();
-                renderAdminMemberList();
-                renderVipRankingsList();
+                renderVipUserList(false);
                 renderTelegramLoginWidget();
-                alert(`បានផ្ដល់សិទ្ធិ VIP ជូន ${tgUser} រយៈពេល ${unitLabel} ជោគជ័យ!`);
+                showToast(`✅ បានផ្ដល់ VIP ជូន ${tgUser} (${unitLabel}) ជោគជ័យ!`);
             } catch (err) {
-                alert("កំហុស៖ " + err.message);
+                showToast("កំហុស៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
@@ -3318,6 +3666,7 @@
             e.preventDefault();
             if (!isUserAdmin()) return;
 
+            const form = e.target;
             const amount = document.getElementById('existingVipAmountValue').value;
             const unit = document.getElementById('existingVipTimeUnit').value;
             const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
@@ -3327,7 +3676,7 @@
             const activeVipEntries = entries.filter(([_, u]) => u && Number(u.vipExpiry) > now);
 
             if (activeVipEntries.length === 0) {
-                alert("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពសម្រាប់បន្ថែមពេលទេ!");
+                showToast("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពទេ!", true);
                 return;
             }
 
@@ -3335,6 +3684,7 @@
                 return;
             }
 
+            const btn = setFormSubmitting(form, true, `⏳ កំពុងបន្ថែមឲ្យ ${activeVipEntries.length} នាក់...`);
             try {
                 const updates = {};
                 let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
@@ -3344,24 +3694,28 @@
                     const newExpiry = currentExpiry + durationMs;
                     updates[`users/${userKey}/vipExpiry`] = newExpiry;
                     updates[`users/${userKey}/notifiedExpired`] = false;
+                    u.vipExpiry = newExpiry;
+                    u.notifiedExpired = false;
                     if (u.username) {
                         localVipUsers[u.username.toLowerCase().trim()] = newExpiry;
                     }
                 }
 
-                await update(ref(db), updates);
+                await batchFirebaseUpdates(updates, 400, (done, total) => {
+                    if (btn) btn.innerHTML = `⏳ កំពុងរក្សាទុក ${Math.round((done / total) * 100)}%...`;
+                });
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-                await sendVipTelegramAlert(`👑 **បន្ថែមពេលសងជូនសមាជិក VIP!**\n\n⏳ រយៈពេលបន្ថែម: ${unitLabel}\n👥 ចំនួនសមាជិក VIP ដែលទទួលបាន: ${activeVipEntries.length} នាក់ (តែអ្នកមាន VIP ស្រាប់ប៉ុណ្ណោះ)\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+                sendVipTelegramAlert(`👑 **បន្ថែមពេលសងជូនសមាជិក VIP!**\n\n⏳ រយៈពេលបន្ថែម: ${unitLabel}\n👥 ចំនួនសមាជិក VIP ដែលទទួលបាន: ${activeVipEntries.length} នាក់ (តែអ្នកមាន VIP ស្រាប់ប៉ុណ្ណោះ)\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
 
-                renderVipUserList();
-                renderAdminMemberList();
-                renderVipRankingsList();
+                renderVipUserList(false);
                 renderTelegramLoginWidget();
-                alert(`បានបន្ថែមពេល VIP ចំនួន ${unitLabel} ជូនសមាជិក VIP ចំនួន ${activeVipEntries.length} នាក់ជោគជ័យ!`);
+                showToast(`👑 បានបន្ថែម ${unitLabel} ជូនសមាជិក VIP ${activeVipEntries.length} នាក់ជោគជ័យ!`);
             } catch (err) {
-                alert("កំហុស៖ " + err.message);
+                showToast("កំហុស៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
@@ -3370,6 +3724,7 @@
             e.preventDefault();
             if (!isUserAdmin()) return;
 
+            const form = e.target;
             const amount = document.getElementById('subtractVipAmountValue').value;
             const unit = document.getElementById('subtractVipTimeUnit').value;
             const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
@@ -3379,7 +3734,7 @@
             const activeVipEntries = entries.filter(([_, u]) => u && Number(u.vipExpiry) > now);
 
             if (activeVipEntries.length === 0) {
-                alert("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពសម្រាប់ដកពេលទេ!");
+                showToast("មិនមានសមាជិក VIP ដែលកំពុងមានសុពលភាពសម្រាប់ដកពេលទេ!", true);
                 return;
             }
 
@@ -3387,6 +3742,7 @@
                 return;
             }
 
+            const btn = setFormSubmitting(form, true, `⏳ កំពុងដកពេលពី ${activeVipEntries.length} នាក់...`);
             try {
                 const updates = {};
                 let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
@@ -3400,28 +3756,34 @@
                     if (newExpiry <= now) {
                         updates[`users/${userKey}/vipExpiry`] = null;
                         updates[`users/${userKey}/notifiedExpired`] = true;
+                        u.vipExpiry = null;
+                        u.notifiedExpired = true;
                         if (unameKey) delete localVipUsers[unameKey];
                         revertedToNormalCount++;
                     } else {
                         updates[`users/${userKey}/vipExpiry`] = newExpiry;
                         updates[`users/${userKey}/notifiedExpired`] = false;
+                        u.vipExpiry = newExpiry;
+                        u.notifiedExpired = false;
                         if (unameKey) localVipUsers[unameKey] = newExpiry;
                     }
                 }
 
-                await update(ref(db), updates);
+                await batchFirebaseUpdates(updates, 400, (done, total) => {
+                    if (btn) btn.innerHTML = `⏳ កំពុងរក្សាទុក ${Math.round((done / total) * 100)}%...`;
+                });
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-                await sendVipTelegramAlert(`➖ **ដកពេល VIP ពីសមាជិក VIP ទាំងអស់!**\n\n⏳ រយៈពេលដែលបានដក: ${unitLabel}\n👥 ចំនួនសមាជិក VIP សរុប: ${activeVipEntries.length} នាក់${revertedToNormalCount > 0 ? `\n🔻 ធ្លាក់មកធម្មតាវិញ: ${revertedToNormalCount} នាក់` : ''}\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+                sendVipTelegramAlert(`➖ **ដកពេល VIP ពីសមាជិក VIP ទាំងអស់!**\n\n⏳ រយៈពេលដែលបានដក: ${unitLabel}\n👥 ចំនួនសមាជិក VIP សរុប: ${activeVipEntries.length} នាក់${revertedToNormalCount > 0 ? `\n🔻 ធ្លាក់មកធម្មតាវិញ: ${revertedToNormalCount} នាក់` : ''}\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
 
-                renderVipUserList();
-                renderAdminMemberList();
-                renderVipRankingsList();
+                renderVipUserList(false);
                 renderTelegramLoginWidget();
-                alert(`បានដកពេល VIP ចំនួន ${unitLabel} ពីសមាជិក VIP ចំនួន ${activeVipEntries.length} នាក់ជោគជ័យ!${revertedToNormalCount > 0 ? ` (មាន ${revertedToNormalCount} នាក់ធ្លាក់មកធម្មតាវិញ)` : ''}`);
+                showToast(`➖ បានដក ${unitLabel} ពី VIP ${activeVipEntries.length} នាក់ជោគជ័យ!`);
             } catch (err) {
-                alert("កំហុស៖ " + err.message);
+                showToast("កំហុស៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
@@ -3430,6 +3792,7 @@
             e.preventDefault();
             if (!isUserAdmin()) return;
 
+            const form = e.target;
             const amount = document.getElementById('allUsersVipAmountValue').value;
             const unit = document.getElementById('allUsersVipTimeUnit').value;
             const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
@@ -3438,7 +3801,7 @@
             const entries = Object.entries(window.dbUsersList || {});
 
             if (entries.length === 0) {
-                alert("មិនទាន់មានអ្នកប្រើប្រាស់ក្នុង Database ឡើយ!");
+                showToast("មិនទាន់មានអ្នកប្រើប្រាស់ក្នុង Database ឡើយ!", true);
                 return;
             }
 
@@ -3446,6 +3809,7 @@
                 return;
             }
 
+            const btn = setFormSubmitting(form, true, `⏳ កំពុងផ្ដល់ជូន ${entries.length} នាក់...`);
             try {
                 const updates = {};
                 let localVipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
@@ -3455,53 +3819,83 @@
                     const newExpiry = currentExpiry + durationMs;
                     updates[`users/${userKey}/vipExpiry`] = newExpiry;
                     updates[`users/${userKey}/notifiedExpired`] = false;
-                    if (u && u.username) {
-                        localVipUsers[u.username.toLowerCase().trim()] = newExpiry;
+                    if (u) {
+                        u.vipExpiry = newExpiry;
+                        u.notifiedExpired = false;
+                        if (u.username) {
+                            localVipUsers[u.username.toLowerCase().trim()] = newExpiry;
+                        }
                     }
                 }
 
-                await update(ref(db), updates);
+                await batchFirebaseUpdates(updates, 400, (done, total) => {
+                    if (btn) btn.innerHTML = `⏳ កំពុងរក្សាទុក ${Math.round((done / total) * 100)}%...`;
+                });
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(localVipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-                await sendVipTelegramAlert(`🌐 **ផ្ដល់សិទ្ធិ VIP ជូនអ្នកប្រើប្រាស់ទាំងអស់!**\n\n⏳ រយៈពេល: ${unitLabel}\n👥 ចំនួនអ្នកប្រើប្រាស់សរុប: ${entries.length} នាក់\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+                sendVipTelegramAlert(`🌐 **ផ្ដល់សិទ្ធិ VIP ជូនអ្នកប្រើប្រាស់ទាំងអស់!**\n\n⏳ រយៈពេល: ${unitLabel}\n👥 ចំនួនអ្នកប្រើប្រាស់សរុប: ${entries.length} នាក់\n👑 អ្នកគ្រប់គ្រង: ${adminName}\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
 
-                renderVipUserList();
-                renderAdminMemberList();
-                renderVipRankingsList();
+                renderVipUserList(false);
                 renderTelegramLoginWidget();
-                alert(`បានផ្ដល់សិទ្ធិ VIP រយៈពេល ${unitLabel} ជូនអ្នកប្រើប្រាស់ទាំងអស់ចំនួន ${entries.length} នាក់ជោគជ័យ!`);
+                showToast(`🌐 បានផ្ដល់ VIP (${unitLabel}) ជូន ${entries.length} នាក់ជោគជ័យ!`);
             } catch (err) {
-                alert("កំហុស៖ " + err.message);
+                showToast("កំហុស៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
-        function renderVipUserList() {
+        window.renderVipUserList = function (resetLimit = true) {
             const list = document.getElementById('vipUserList');
+            const badge = document.getElementById('vipUserListCountBadge');
             if (!list) return;
+            if (resetLimit) window.listLimits.vipUsers = 30;
 
+            const searchQuery = (document.getElementById('vipUserSearchInput')?.value || '').toLowerCase().trim();
+            const now = Date.now();
             let vipUsersArr = [];
             if (window.dbUsersList) {
                 Object.values(window.dbUsersList).forEach(u => {
-                    if (u.vipExpiry && Number(u.vipExpiry) > Date.now()) {
-                        vipUsersArr.push({ username: u.username, expiry: Number(u.vipExpiry) });
+                    if (u && u.vipExpiry && Number(u.vipExpiry) > now) {
+                        vipUsersArr.push({ username: u.username || '', expiry: Number(u.vipExpiry) });
                     }
                 });
             }
 
+            if (badge) {
+                badge.innerText = `VIP សរុប: ${vipUsersArr.length} នាក់`;
+            }
+
+            if (searchQuery !== '') {
+                vipUsersArr = vipUsersArr.filter(item => item.username.toLowerCase().includes(searchQuery));
+            }
+
+            vipUsersArr.sort((a, b) => b.expiry - a.expiry);
+
             if (vipUsersArr.length === 0) {
-                list.innerHTML = `<p style="font-size: 0.75rem; color: #666;">មិនទាន់មានសមាជិក VIP ទេ។</p>`;
+                list.innerHTML = `<p style="font-size: 0.75rem; color: #666; text-align: center; padding: 10px;">មិនទាន់មានសមាជិក VIP ឬរកមិនឃើញទេ។</p>`;
                 return;
             }
-            list.innerHTML = vipUsersArr.map(item => {
+
+            const limit = window.listLimits.vipUsers || 30;
+            const visible = vipUsersArr.slice(0, limit);
+            const remaining = vipUsersArr.length - visible.length;
+
+            let html = visible.map(item => {
                 const timeStr = formatTimeRemaining(item.expiry);
                 return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem;">
+                    <div class="admin-list-row" style="display: flex; align-items: center; justify-content: space-between; background-color: #121212; border: 1px solid #333; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem;">
                         <div><span style="color: #facc15; font-weight: bold;">${item.username}</span> <span style="color: #888; font-size: 0.7rem;">(នៅសល់ ${timeStr})</span></div>
                         <button onclick="removeVipUser('${item.username}')" style="background: none; border: none; color: #ff4d4d; cursor: pointer; font-weight: 700;">លុប VIP</button>
                     </div>
                 `;
             }).join('');
+
+            if (remaining > 0) {
+                html += `<button type="button" class="btn-load-more" onclick="loadMoreList('vipUsers', 30, 'renderVipUserList')">បង្ហាញបន្ថែម (នៅសល់ ${remaining} នាក់)</button>`;
+            }
+            list.innerHTML = html;
         }
 
         window.removeVipUser = async function (user) {
@@ -3511,19 +3905,21 @@
                     vipExpiry: null,
                     notifiedExpired: true
                 });
+                if (window.dbUsersList && window.dbUsersList[cleanUserKey]) {
+                    window.dbUsersList[cleanUserKey].vipExpiry = null;
+                    window.dbUsersList[cleanUserKey].notifiedExpired = true;
+                }
             } catch (e) { }
 
             let vipUsers = JSON.parse(localStorage.getItem('dekmerl_vip_users')) || {};
             delete vipUsers[user];
             localStorage.setItem('dekmerl_vip_users', JSON.stringify(vipUsers));
 
-            sendVipTelegramAlert(`🗑️ **ដកសិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${user}\n🔻 ស្ថានភាព: បានដកសិទ្ធិ VIP ដោយ Admin\n🌐 វេបសាយ: DekMerl-ដេកមើល`);
+            sendVipTelegramAlert(`🗑️ **ដកសិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${user}\n🔻 ស្ថានភាព: បានដកសិទ្ធិ VIP ដោយ Admin\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
 
-            renderVipUserList();
-            renderAdminMemberList();
-            renderVipRankingsList();
+            renderVipUserList(false);
             renderTelegramLoginWidget();
-            alert(`បានដកសិទ្ធិ VIP របស់ ${user} រួចរាល់!`);
+            showToast(`🗑️ បានដកសិទ្ធិ VIP របស់ ${user} រួចរាល់!`);
         }
 
         const HOT_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -3565,8 +3961,9 @@
         let isProcessingScheduledVideos = false;
 
         async function processDueScheduledVideos() {
-            if (isProcessingScheduledVideos || !Array.isArray(window.videos) || window.videos.length === 0) return;
+            if (!isUserAdmin() || isProcessingScheduledVideos || !Array.isArray(window.videos) || window.videos.length === 0) return false;
             isProcessingScheduledVideos = true;
+            let didChange = false;
             try {
                 const now = Date.now();
                 const dueVideos = window.videos.filter(v =>
@@ -3588,6 +3985,7 @@
 
                         if (txResult.committed) {
                             v.scheduledPublished = true;
+                            didChange = true;
                             await autoUpdateBannerOnPost(v.imageUrl);
                             sendMovieTelegramAlert(v.series, v.ep, v.type, v.category, v.videoUrl, v.imageUrl);
                         }
@@ -3596,12 +3994,14 @@
             } finally {
                 isProcessingScheduledVideos = false;
             }
+            return didChange;
         }
 
         async function expireOldHotVideos() {
-            if (!Array.isArray(window.videos) || window.videos.length === 0) return;
+            if (!isUserAdmin() || !Array.isArray(window.videos) || window.videos.length === 0) return false;
             const now = Date.now();
             const expiredHot = window.videos.filter(v => v.isHot === true && !isVideoScheduledFuture(v, now) && !isVideoHotActive(v, now));
+            if (expiredHot.length === 0) return false;
             for (const v of expiredHot) {
                 v.isHot = false;
                 v.hotSetAt = null;
@@ -3609,6 +4009,7 @@
                     await update(ref(db, 'videos/' + v.id), { isHot: false, hotSetAt: null });
                 } catch (err) { }
             }
+            return true;
         }
 
         function applyVideosData(data) {
@@ -3616,7 +4017,7 @@
             if (data && typeof data === 'object') {
                 Object.keys(data).forEach((key) => {
                     const item = data[key];
-                    if (item && typeof item === 'object' && item.series) {
+                    if (item && typeof item === 'object' && item.series && item.isDeleted !== true) {
                         window.videos.push({ id: key, ...item });
                     }
                 });
@@ -3634,25 +4035,33 @@
             }
         }
 
+        function syncLocalVideosCache() {
+            try {
+                localStorage.setItem('dekmerl_cached_videos', JSON.stringify(window.videos));
+            } catch (e) {}
+        }
+
         window.listenToVideos = async function listenToVideos() {
             const grid = document.getElementById('videoGrid');
-            let hasRenderedAny = false;
-            window.isVideosLoading = true;
+            let hasRenderedAny = Array.isArray(window.videos) && window.videos.length > 0;
+            window.isVideosLoading = !hasRenderedAny;
             window.videosLoadError = null;
 
-            // ១. បង្ហាញរឿងពី Cache ភ្លាមៗបើមាន
-            try {
-                const cachedVideos = localStorage.getItem('dekmerl_cached_videos');
-                if (cachedVideos) {
-                    const parsed = JSON.parse(cachedVideos);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        window.videos = parsed;
-                        window.isVideosLoading = false;
-                        renderVideos();
-                        hasRenderedAny = true;
+            // ១. បង្ហាញរឿងពី Cache ភ្លាមៗតែពេលអេក្រង់ទទេ (ការពារកុំឱ្យញ័រ/បាត់រឿង)
+            if (!hasRenderedAny) {
+                try {
+                    const cachedVideos = localStorage.getItem('dekmerl_cached_videos');
+                    if (cachedVideos) {
+                        const parsed = JSON.parse(cachedVideos);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            window.videos = parsed;
+                            window.isVideosLoading = false;
+                            renderVideos();
+                            hasRenderedAny = true;
+                        }
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
 
             if (!hasRenderedAny && grid) {
                 grid.innerHTML = `<p style="color: #facc15; grid-column: 1/-1; text-align: center; padding: 30px 0; font-size: 0.85rem;">⏳ កំពុងទាញទិន្នន័យរឿងពីប្រព័ន្ធ សូមរង់ចាំបន្តិច...</p>`;
@@ -3758,6 +4167,7 @@
 
         window.handleVideoUpload = async function (e) {
             e.preventDefault();
+            const form = e.target;
             const series = document.getElementById('seriesTitle').value.trim();
             const ep = document.getElementById('epTitle').value.trim();
             const type = document.getElementById('videoType').value;
@@ -3777,10 +4187,11 @@
             const isFutureSchedule = parsedPublishAt && isFinite(parsedPublishAt) && parsedPublishAt > now;
             const publishAt = isFutureSchedule ? parsedPublishAt : null;
 
+            setFormSubmitting(form, true, '⏳ កំពុងបង្ហោះ...');
             try {
                 const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, {
+                const videoPayload = {
                     series,
                     ep,
                     type,
@@ -3793,26 +4204,33 @@
                     publishAt: publishAt,
                     scheduledPublished: isFutureSchedule ? false : true,
                     createdAt: effectiveTime
-                });
+                };
+                await set(newVideoRef, videoPayload);
+
+                window.videos.push({ id: newVideoRef.key, ...videoPayload });
+                syncLocalVideosCache();
 
                 if (!isFutureSchedule) {
-                    await autoUpdateBannerOnPost(imageUrl);
-                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
+                    autoUpdateBannerOnPost(imageUrl).catch(() => {});
+                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl).catch(() => {});
                 }
 
-                await listenToVideos();
+                renderVideos();
                 document.getElementById('uploadForm').reset();
                 toggleAdminModal();
-                alert(isFutureSchedule
-                    ? `⏰ បានកំណត់ម៉ោងបង្ហោះរឿងជោគជ័យ! នឹងបង្ហាញជូនអ្នកមើលនៅ ${formatScheduledLabel(publishAt)}។`
-                    : "បង្ហោះវីដេអូរឿង ធ្វើបច្ចុប្បន្នភាព Banner និងផ្ញើទៅ Telegram ជោគជ័យ!");
+                showToast(isFutureSchedule
+                    ? `⏰ កំណត់ម៉ោងផុសនៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
+                    : "✅ បង្ហោះវីដេអូរឿងជោគជ័យ!");
             } catch (err) {
-                alert("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message);
+                showToast("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
         window.handleQuickAddEpisode = async function (e) {
             e.preventDefault();
+            const form = e.target;
             const series = document.getElementById('quickAddSeriesTitle').value;
             const ep = document.getElementById('quickAddEpTitle').value.trim();
             const type = document.getElementById('quickAddVideoType').value;
@@ -3829,10 +4247,11 @@
             const isFutureSchedule = parsedPublishAt && isFinite(parsedPublishAt) && parsedPublishAt > now;
             const publishAt = isFutureSchedule ? parsedPublishAt : null;
 
+            setFormSubmitting(form, true, '⏳ កំពុងបង្ហោះ...');
             try {
                 const effectiveTime = publishAt || now;
                 const newVideoRef = push(ref(db, 'videos'));
-                await set(newVideoRef, {
+                const videoPayload = {
                     series,
                     ep,
                     type,
@@ -3845,30 +4264,49 @@
                     publishAt: publishAt,
                     scheduledPublished: isFutureSchedule ? false : true,
                     createdAt: effectiveTime
-                });
+                };
+                await set(newVideoRef, videoPayload);
 
                 if (!isFutureSchedule) {
+                    const hotUpdates = {};
                     const existingEpisodes = window.videos.filter(v => v.series === series);
                     for (let item of existingEpisodes) {
                         if (isHot || item.isHot) {
-                            await update(ref(db, 'videos/' + item.id), { isHot: isHot, hotSetAt: isHot ? now : null });
+                            hotUpdates[`videos/${item.id}/isHot`] = isHot;
+                            hotUpdates[`videos/${item.id}/hotSetAt`] = isHot ? now : null;
+                            item.isHot = isHot;
+                            item.hotSetAt = isHot ? now : null;
                         }
                     }
+                    if (Object.keys(hotUpdates).length > 0) {
+                        await update(ref(db), hotUpdates);
+                    }
 
-                    await autoUpdateBannerOnPost(imageUrl);
-                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl);
+                    autoUpdateBannerOnPost(imageUrl).catch(() => {});
+                    sendMovieTelegramAlert(series, ep, type, category, videoUrl, imageUrl).catch(() => {});
                 }
 
-                await listenToVideos();
+                window.videos.push({ id: newVideoRef.key, ...videoPayload });
+                syncLocalVideosCache();
+
+                renderVideos();
+                const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
+                if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                    openSeriesModal(openModalSeries, false);
+                }
+
                 closeQuickAddEpModal();
-                alert(isFutureSchedule
-                    ? `⏰ បានកំណត់ម៉ោងបង្ហោះ ${ep} សម្រាប់រឿង "${series}" នៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
-                    : `បានបង្ហោះ ${ep} សម្រាប់រឿង "${series}" ទៅកាន់ Database និង Telegram ជោគជ័យ!`);
+                showToast(isFutureSchedule
+                    ? `⏰ កំណត់ម៉ោងផុស ${ep} នៅ ${formatScheduledLabel(publishAt)} ជោគជ័យ!`
+                    : `✅ បង្ហោះ ${ep} ជោគជ័យ!`);
             } catch (err) {
-                alert("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message);
+                showToast("មានបញ្ហាក្នុងការបង្ហោះ៖ " + err.message, true);
+            } finally {
+                setFormSubmitting(form, false);
             }
         }
 
+        let lastVideoGridHtml = '';
         function renderVideos() {
             const grid = document.getElementById('videoGrid');
             if (!grid) return;
@@ -3927,9 +4365,11 @@
                 newlyAddedSeries.sort((a, b) => b.createdAt - a.createdAt);
 
                 let existingSeries = normalSeries.filter(s => s.createdAt <= refreshTime);
+                const orderIndexMap = new Map();
+                window.shuffledBottom70Order.forEach((name, idx) => orderIndexMap.set(name, idx));
                 existingSeries.sort((a, b) => {
-                    let indexA = window.shuffledBottom70Order.indexOf(a.series);
-                    let indexB = window.shuffledBottom70Order.indexOf(b.series);
+                    const indexA = orderIndexMap.has(a.series) ? orderIndexMap.get(a.series) : -1;
+                    const indexB = orderIndexMap.has(b.series) ? orderIndexMap.get(b.series) : -1;
 
                     if (indexA !== -1 && indexB !== -1) return indexA - indexB;
                     if (indexA !== -1) return -1;
@@ -3963,14 +4403,14 @@
 
             const isAdmin = isUserAdmin();
 
-            grid.innerHTML = seriesList.map((s) => {
+            const nextGridHtml = seriesList.map((s) => {
                 const firstEp = s.episodes[0];
                 const isFreeSeries = s.category === 'រឿងឥតគិតថ្លៃ';
                 const isFreeEp = isFreeSeries || firstEp.accessType === 'free' || firstEp.accessType === 'ឥតគិតថ្លៃ';
                 return `
                     <div class="video-card">
                         <div class="thumbnail-box" onclick="openSeriesModal('${s.series.replace(/'/g, "\\'")}')">
-                            <img src="${s.imageUrl}" alt="Thumbnail" loading="lazy">
+                            <img src="${s.imageUrl}" alt="Thumbnail" loading="lazy" decoding="async">
                             <span class="badge-access ${isFreeEp ? 'badge-free' : 'badge-vip'}">
                                 ${isFreeSeries ? '🎁 ឥតគិតថ្លៃ' : (isFreeEp ? 'ឥតគិតថ្លៃ' : '👑 VIP')}
                             </span>
@@ -3991,45 +4431,56 @@
                     </div>
                 `;
             }).join('');
+
+            if (nextGridHtml !== lastVideoGridHtml) {
+                lastVideoGridHtml = nextGridHtml;
+                grid.innerHTML = nextGridHtml;
+            }
         }
 
+        let searchInputTimer = null;
         window.handleSearchInput = function () {
-            const input = document.getElementById('searchInput');
-            const dropdown = document.getElementById('searchSuggestionsDropdown');
-            if (!input || !dropdown) return;
+            clearTimeout(searchInputTimer);
+            searchInputTimer = setTimeout(() => {
+                const input = document.getElementById('searchInput');
+                const dropdown = document.getElementById('searchSuggestionsDropdown');
+                if (!input || !dropdown) return;
 
-            const query = input.value.toLowerCase().trim();
-            if (query === '') {
-                dropdown.classList.add('hidden');
-                dropdown.innerHTML = '';
-                return;
-            }
-
-            const now = Date.now();
-            const seriesMap = {};
-            window.videos.filter(v => canUserSeeVideo(v, now)).forEach(v => {
-                if (!seriesMap[v.series]) {
-                    seriesMap[v.series] = { series: v.series, imageUrl: v.imageUrl };
+                const query = input.value.toLowerCase().trim();
+                if (query === '') {
+                    dropdown.classList.add('hidden');
+                    dropdown.innerHTML = '';
+                    return;
                 }
-            });
 
-            const allSeries = Object.values(seriesMap);
-            const matched = allSeries.filter(s => s.series.toLowerCase().includes(query));
+                const now = Date.now();
+                const seriesMap = {};
+                window.videos.forEach(v => {
+                    if (!canUserSeeVideo(v, now)) return;
+                    if (!seriesMap[v.series]) {
+                        seriesMap[v.series] = { series: v.series, imageUrl: v.imageUrl };
+                    }
+                });
 
-            if (matched.length === 0) {
-                dropdown.innerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #888; text-align: center;">រកមិនឃើញរឿងដែលត្រូវគ្នា</div>`;
+                const matched = Object.values(seriesMap)
+                    .filter(s => s.series.toLowerCase().includes(query))
+                    .slice(0, 20);
+
+                if (matched.length === 0) {
+                    dropdown.innerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #888; text-align: center;">រកមិនឃើញរឿងដែលត្រូវគ្នា</div>`;
+                    dropdown.classList.remove('hidden');
+                    return;
+                }
+
+                dropdown.innerHTML = matched.map(s => `
+                    <div class="suggestion-item" onclick="selectSuggestion('${s.series.replace(/'/g, "\\'")}')">
+                        <img src="${s.imageUrl}" class="suggestion-thumb" alt="Thumb" loading="lazy" decoding="async">
+                        <span class="suggestion-text">${s.series}</span>
+                    </div>
+                `).join('');
+
                 dropdown.classList.remove('hidden');
-                return;
-            }
-
-            dropdown.innerHTML = matched.map(s => `
-                <div class="suggestion-item" onclick="selectSuggestion('${s.series.replace(/'/g, "\\'")}')">
-                    <img src="${s.imageUrl}" class="suggestion-thumb" alt="Thumb" loading="lazy">
-                    <span class="suggestion-text">${s.series}</span>
-                </div>
-            `).join('');
-
-            dropdown.classList.remove('hidden');
+            }, 150);
         }
 
         window.selectSuggestion = function (seriesName) {
@@ -4079,7 +4530,7 @@
                 return `
                     <div id="ep_card_${ep.id}" class="episode-thumb-card">
                         <div class="ep-thumb-img-box" onclick="playEpisode('${ep.id}')" style="cursor: pointer;">
-                            <img src="${ep.imageUrl}" alt="Ep Thumbnail" loading="lazy">
+                            <img src="${ep.imageUrl}" alt="Ep Thumbnail" loading="lazy" decoding="async">
                             <span class="ep-thumb-badge">${isEpFree ? '▶ ឥតគិតថ្លៃ' : '👑 VIP'}</span>
                             ${(isAdmin && isEpSched) ? `<span class="badge-scheduled">⏰ ${formatScheduledLabel(ep.publishAt)}</span>` : ''}
                         </div>
@@ -4634,13 +5085,19 @@
             if (confirm(`តើអ្នកពិតជាចង់លុបរឿងដុំ "${seriesName}" ទាំងមូលមែនទេ?`)) {
                 try {
                     const toDelete = window.videos.filter(v => v.series === seriesName);
+                    const delUpdates = {};
                     for (let ep of toDelete) {
-                        await remove(ref(db, 'videos/' + ep.id));
+                        delUpdates[`videos/${ep.id}/isDeleted`] = true;
                     }
-                    await listenToVideos();
-                    alert("បានលុបរឿងជោគជ័យ!");
+                    if (Object.keys(delUpdates).length > 0) {
+                        await update(ref(db), delUpdates);
+                    }
+                    window.videos = window.videos.filter(v => v.series !== seriesName);
+                    syncLocalVideosCache();
+                    renderVideos();
+                    showToast(`🗑️ បានលុបរឿង "${seriesName}" ជោគជ័យ!`);
                 } catch (err) {
-                    alert("កំហុស៖ " + err.message);
+                    showToast("កំហុស៖ " + err.message, true);
                 }
             }
         }
@@ -4713,16 +5170,21 @@
             };
             try {
                 await update(ref(db, 'videos/' + id), updatedData);
-                await listenToVideos();
+                const idx = window.videos.findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    window.videos[idx] = { ...window.videos[idx], ...updatedData };
+                }
+                syncLocalVideosCache();
+                renderVideos();
                 closeEditModal();
-                renderAdminAllEpisodesList();
+                renderAdminAllEpisodesList(false);
                 const currentSeriesTitle = document.getElementById('seriesModalTitle').innerText;
-                if (currentSeriesTitle) {
+                if (currentSeriesTitle && !document.getElementById('seriesModal').classList.contains('hidden')) {
                     openSeriesModal(currentSeriesTitle, false);
                 }
-                alert("បានកែសម្រួលវីដេអូរឿងជោគជ័យ!");
+                showToast("✅ បានកែសម្រួលវីដេអូរឿងជោគជ័យ!");
             } catch (err) {
-                alert("កំហុស៖ " + err.message);
+                showToast("កំហុស៖ " + err.message, true);
             }
         }
 
