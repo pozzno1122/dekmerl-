@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>DekMerl - ដេកមើល | ពិភពវីដេអូរឿង AI</title>
     <!-- Favicon & PWA (All-in-One Single File) -->
     <link rel="icon" type="image/png" href="https://i.postimg.cc/1zgrxqrp/1000061376-removebg-preview.png">
@@ -688,6 +691,19 @@
             border-radius: 4px;
             font-size: 0.6rem;
             font-weight: 700;
+        }
+
+        .ep-new-pill {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 0.58rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.55);
         }
 
         .badge-scheduled {
@@ -3403,6 +3419,7 @@
             updateAuthUI();
             renderVipUI();
             listenToVideos();
+            listenToLiveVideoUpdates();
             initPwaInstallSystem();
 
             document.addEventListener('click', (e) => {
@@ -3600,7 +3617,9 @@
         let deferredPwaPrompt = null;
 
         function isPwaStandalone() {
-            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            return window.matchMedia('(display-mode: standalone)').matches
+                || window.matchMedia('(display-mode: fullscreen)').matches
+                || window.navigator.standalone === true;
         }
 
         function isIosDevice() {
@@ -4208,6 +4227,7 @@
                     await update(ref(db, 'videos/' + id), { isDeleted: true });
                     window.videos = window.videos.filter(v => v.id !== id);
                     syncLocalVideosCache();
+                    notifyLiveVideoUpdate({ id, action: 'delete' });
                     renderVideos();
                     renderAdminAllEpisodesList(false);
                     const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
@@ -4569,6 +4589,36 @@
         }
 
         const HOT_DURATION_MS = 24 * 60 * 60 * 1000;
+        const NEW_EP_BADGE_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+        function getSeenEpisodesMap() {
+            try {
+                return JSON.parse(localStorage.getItem('dekmerl_seen_ep_ids')) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function markEpisodeSeen(epId) {
+            if (!epId) return;
+            try {
+                const map = getSeenEpisodesMap();
+                if (!map[epId]) {
+                    map[epId] = 1;
+                    localStorage.setItem('dekmerl_seen_ep_ids', JSON.stringify(map));
+                }
+            } catch (e) {}
+            const badge = document.querySelector(`#ep_card_${epId} .ep-new-pill`);
+            if (badge) badge.remove();
+        }
+
+        function isEpisodeUnseenNew(ep, now = Date.now(), seenMap = null) {
+            if (!ep || !ep.id || isVideoScheduledFuture(ep, now)) return false;
+            const epTs = Number(ep.createdAt || 0);
+            if (!epTs || (now - epTs) > NEW_EP_BADGE_WINDOW_MS) return false;
+            const map = seenMap || getSeenEpisodesMap();
+            return !map[ep.id];
+        }
 
         function isVideoScheduledFuture(v, now = Date.now()) {
             if (!v || !v.publishAt) return false;
@@ -4679,6 +4729,83 @@
             if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
                 openSeriesModal(openModalSeries, false);
             }
+        }
+
+        let lastHandledLiveVideoTs = Date.now();
+
+        function notifyLiveVideoUpdate(payload) {
+            try {
+                set(ref(db, 'systemSettings/lastVideoUpdate'), {
+                    ...payload,
+                    ts: Date.now()
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        function listenToLiveVideoUpdates() {
+            const liveRef = ref(db, 'systemSettings/lastVideoUpdate');
+            let isFirstSnapshot = true;
+
+            onValue(liveRef, async (snapshot) => {
+                const data = snapshot.val();
+                if (!data || !data.ts) {
+                    isFirstSnapshot = false;
+                    return;
+                }
+                if (isFirstSnapshot) {
+                    isFirstSnapshot = false;
+                    if (data.ts <= lastHandledLiveVideoTs) return;
+                }
+                if (data.ts <= lastHandledLiveVideoTs) return;
+                lastHandledLiveVideoTs = data.ts;
+
+                try {
+                    if (data.action === 'upsert' && data.id) {
+                        const snap = await get(ref(db, 'videos/' + data.id));
+                        if (!snap.exists()) return;
+                        const item = snap.val();
+                        if (!item || typeof item !== 'object' || !item.series || item.isDeleted === true) return;
+                        const fullItem = { id: data.id, ...item };
+                        const idx = window.videos.findIndex(v => v.id === data.id);
+                        if (idx !== -1) {
+                            window.videos[idx] = fullItem;
+                        } else {
+                            window.videos.push(fullItem);
+                        }
+                        syncLocalVideosCache();
+                        renderVideos();
+
+                        const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
+                        if (openModalSeries && openModalSeries === fullItem.series && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                            openSeriesModal(openModalSeries, false);
+                        }
+                    } else if (data.action === 'delete' && data.id) {
+                        window.videos = window.videos.filter(v => v.id !== data.id);
+                        syncLocalVideosCache();
+                        renderVideos();
+                        const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
+                        if (openModalSeries && !document.getElementById('seriesModal').classList.contains('hidden')) {
+                            openSeriesModal(openModalSeries, false);
+                        }
+                    } else if (data.action === 'deleteSeries' && data.series) {
+                        window.videos = window.videos.filter(v => v.series !== data.series);
+                        syncLocalVideosCache();
+                        renderVideos();
+                    }
+                } catch (e) {}
+            });
+
+            document.addEventListener('visibilitychange', async () => {
+                if (document.hidden) return;
+                try {
+                    const snap = await get(liveRef);
+                    const data = snap.val();
+                    if (data && data.ts && data.ts > lastHandledLiveVideoTs) {
+                        lastHandledLiveVideoTs = data.ts;
+                        await listenToVideos();
+                    }
+                } catch (e) {}
+            });
         }
 
         function syncLocalVideosCache() {
@@ -4855,6 +4982,7 @@
 
                 window.videos.push({ id: newVideoRef.key, ...videoPayload });
                 syncLocalVideosCache();
+                notifyLiveVideoUpdate({ id: newVideoRef.key, action: 'upsert' });
 
                 if (!isFutureSchedule) {
                     autoUpdateBannerOnPost(imageUrl).catch(() => {});
@@ -4934,6 +5062,7 @@
 
                 window.videos.push({ id: newVideoRef.key, ...videoPayload });
                 syncLocalVideosCache();
+                notifyLiveVideoUpdate({ id: newVideoRef.key, action: 'upsert' });
 
                 renderVideos();
                 const openModalSeries = document.getElementById('seriesModalTitle')?.innerText;
@@ -4975,6 +5104,7 @@
                         category: v.category || 'ស្នេហា',
                         isHot: isVideoHotActive(v, now),
                         createdAt: v.createdAt || 0,
+                        latestVisibleAt: isSched ? 0 : (v.createdAt || 0),
                         hasScheduled: isSched,
                         allScheduled: isSched,
                         nextPublishAt: isSched ? Number(v.publishAt) : null,
@@ -4984,6 +5114,9 @@
                 if (isVideoHotActive(v, now)) seriesMap[v.series].isHot = true;
                 if ((v.createdAt || 0) > seriesMap[v.series].createdAt) {
                     seriesMap[v.series].createdAt = v.createdAt;
+                }
+                if (!isSched && (v.createdAt || 0) > (seriesMap[v.series].latestVisibleAt || 0)) {
+                    seriesMap[v.series].latestVisibleAt = v.createdAt;
                 }
                 if (isSched) {
                     seriesMap[v.series].hasScheduled = true;
@@ -5169,15 +5302,19 @@
 
             const epContainer = document.getElementById('episodeListContainer');
             const isAdmin = isUserAdmin();
+            const seenEpMap = getSeenEpisodesMap();
+            const isPreviewNew = new URLSearchParams(window.location.search).get('previewNew') === '1';
 
-            let episodesHTML = sEpisodes.map((ep) => {
+            let episodesHTML = sEpisodes.map((ep, epIdx) => {
                 const isEpFree = isFreeSeries || ep.accessType === 'free' || ep.accessType === 'ឥតគិតថ្លៃ';
                 const isEpSched = isVideoScheduledFuture(ep, now);
+                const isEpNew = isEpisodeUnseenNew(ep, now, seenEpMap) || (isPreviewNew && epIdx === sEpisodes.length - 1 && !seenEpMap[ep.id]);
                 return `
                     <div id="ep_card_${ep.id}" class="episode-thumb-card">
                         <div class="ep-thumb-img-box" onclick="playEpisode('${ep.id}')" style="cursor: pointer;">
                             <img src="${ep.imageUrl}" alt="Ep Thumbnail" loading="lazy" decoding="async">
                             <span class="ep-thumb-badge">${isEpFree ? '▶ ឥតគិតថ្លៃ' : '👑 VIP'}</span>
+                            ${isEpNew ? '<span class="ep-new-pill">✨ ភាគថ្មី</span>' : ''}
                             ${(isAdmin && isEpSched) ? `<span class="badge-scheduled">⏰ ${formatScheduledLabel(ep.publishAt)}</span>` : ''}
                         </div>
                         <div class="ep-thumb-title" onclick="playEpisode('${ep.id}')" style="cursor: pointer; flex: 1;">${ep.ep}</div>
@@ -5691,6 +5828,7 @@
             document.querySelectorAll('.episode-thumb-card').forEach(b => b.classList.remove('active-ep'));
             const activeCard = document.getElementById(`ep_card_${id}`);
             if (activeCard) activeCard.classList.add('active-ep');
+            markEpisodeSeen(id);
 
             const iframe = document.getElementById('seriesPlayerFrame');
             const lockedMsg = document.getElementById('vipLockedMessage');
@@ -5740,6 +5878,7 @@
                     }
                     window.videos = window.videos.filter(v => v.series !== seriesName);
                     syncLocalVideosCache();
+                    notifyLiveVideoUpdate({ series: seriesName, action: 'deleteSeries' });
                     renderVideos();
                     showToast(`🗑️ បានលុបរឿង "${seriesName}" ជោគជ័យ!`);
                 } catch (err) {
@@ -5821,6 +5960,7 @@
                     window.videos[idx] = { ...window.videos[idx], ...updatedData };
                 }
                 syncLocalVideosCache();
+                notifyLiveVideoUpdate({ id, action: 'upsert' });
                 renderVideos();
                 closeEditModal();
                 renderAdminAllEpisodesList(false);
