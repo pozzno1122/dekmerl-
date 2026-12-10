@@ -2381,22 +2381,35 @@
                     <p>បន្ថែមពេល VIP តាមនាទី ម៉ោង ឬថ្ងៃ ទៅឲ្យ Telegram Username ជាក់លាក់។</p>
                     <form onsubmit="assignVipToUser(event)">
                         <div class="form-group"><label>Telegram Username របស់អតិថិជន</label><input type="text"
-                                id="targetTgUser" required placeholder="@username" class="form-control"></div>
+                                id="targetTgUser" required placeholder="@username" class="form-control"
+                                oninput="updateVipAssignPreview()"></div>
 
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
                             <div class="form-group">
                                 <label>ចំនួន (Value)</label>
-                                <input type="number" id="vipAmountValue" required value="1" min="1"
-                                    class="form-control">
+                                <input type="number" id="vipAmountValue" required value="5" min="1"
+                                    class="form-control" oninput="updateVipAssignPreview()">
                             </div>
                             <div class="form-group">
                                 <label>ឯកតា (Unit)</label>
-                                <select id="vipTimeUnit" class="form-control">
+                                <select id="vipTimeUnit" class="form-control" onchange="updateVipAssignPreview()">
                                     <option value="minutes">នាទី (Minutes)</option>
                                     <option value="hours">ម៉ោង (Hours)</option>
                                     <option value="days" selected>ថ្ងៃ (Days)</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>របៀបគណនាថ្ងៃ VIP (Mode)</label>
+                            <select id="vipAssignMode" class="form-control" onchange="updateVipAssignPreview()">
+                                <option value="add" selected>➕ បូកបន្ថែមលើថ្ងៃចាស់ (បើមានថ្ងៃសល់ស្រាប់)</option>
+                                <option value="reset">🔄 កំណត់ថ្មីចាប់ពីឥឡូវ (យកតែចំនួនថ្ងៃខាងលើគត់)</option>
+                            </select>
+                        </div>
+
+                        <div id="vipAssignPreviewBox" class="hidden"
+                            style="background: #18181b; border: 1px dashed #38bdf8; border-radius: 8px; padding: 8px 10px; font-size: 0.72rem; color: #e5e7eb; line-height: 1.5; margin-bottom: 10px;">
                         </div>
 
                         <button type="submit" class="btn-submit" style="background-color: #229ED9;">✅ ផ្ដល់សិទ្ធិ VIP
@@ -4161,6 +4174,7 @@
         window.quickManageVip = function (username) {
             switchAdminTab('users');
             document.getElementById('targetTgUser').value = username;
+            updateVipAssignPreview();
         }
 
         window.removeUserRecord = async function (username) {
@@ -4273,36 +4287,113 @@
             }
         }
 
+        let isAssigningVip = false;
+        let lastAssignedVipMap = {};
+
+        window.updateVipAssignPreview = function () {
+            const box = document.getElementById('vipAssignPreviewBox');
+            if (!box) return;
+            let rawUser = (document.getElementById('targetTgUser')?.value || '').toLowerCase().trim();
+            if (!rawUser) {
+                box.classList.add('hidden');
+                return;
+            }
+            if (!rawUser.startsWith('@')) rawUser = '@' + rawUser;
+            const cleanUserKey = rawUser.replace(/[^a-zA-Z0-9_]/g, '');
+            const amount = document.getElementById('vipAmountValue')?.value || 1;
+            const unit = document.getElementById('vipTimeUnit')?.value || 'days';
+            const mode = document.getElementById('vipAssignMode')?.value || 'add';
+            const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
+
+            const now = Date.now();
+            const existingUser = window.dbUsersList && window.dbUsersList[cleanUserKey];
+            const oldExpiry = existingUser && Number(existingUser.vipExpiry) > now ? Number(existingUser.vipExpiry) : 0;
+            const hasOldVip = oldExpiry > now;
+            const newExpiry = (mode === 'reset' || !hasOldVip) ? (now + durationMs) : (oldExpiry + durationMs);
+
+            box.classList.remove('hidden');
+            if (hasOldVip && mode === 'add') {
+                box.style.borderColor = '#facc15';
+                box.innerHTML = `⚠️ <b>${rawUser}</b> មាន VIP ចាស់នៅសល់ <b style="color:#facc15;">${formatTimeRemaining(oldExpiry)}</b> ស្រាប់!<br>` +
+                    `➕ បូក <b>${unitLabel}</b> → សរុបថ្មី <b style="color:#4ade80;">${formatTimeRemaining(newExpiry)}</b> (ផុតកំណត់: <b>${formatScheduledLabel(newExpiry)}</b>)`;
+            } else if (hasOldVip && mode === 'reset') {
+                box.style.borderColor = '#38bdf8';
+                box.innerHTML = `🔄 កំណត់ថ្មីចាប់ពីឥឡូវសម្រាប់ <b>${rawUser}</b> (លុបថ្ងៃចាស់ ${formatTimeRemaining(oldExpiry)})<br>` +
+                    `✅ ទទួលបានគត់ <b style="color:#4ade80;">${unitLabel}</b> (ផុតកំណត់: <b>${formatScheduledLabel(newExpiry)}</b>)`;
+            } else {
+                box.style.borderColor = '#22c55e';
+                box.innerHTML = `ℹ️ <b>${rawUser}</b> មិនទាន់មាន VIP ទេ → ទទួលបានគត់ <b style="color:#4ade80;">${unitLabel}</b><br>` +
+                    `📅 ផុតកំណត់: <b>${formatScheduledLabel(newExpiry)}</b>`;
+            }
+        };
+
         window.assignVipToUser = async function (e) {
             e.preventDefault();
-            if (!isUserAdmin()) return;
+            if (!isUserAdmin() || isAssigningVip) return;
 
             const form = e.target;
             let tgUser = document.getElementById('targetTgUser').value.toLowerCase().trim();
             if (!tgUser) return;
             if (!tgUser.startsWith('@')) tgUser = '@' + tgUser;
 
+            const cleanUserKey = tgUser.replace(/[^a-zA-Z0-9_]/g, '');
+            if (!cleanUserKey) {
+                showToast("❌ Username មិនត្រឹមត្រូវទេ!", true);
+                return;
+            }
+
+            const nowCheck = Date.now();
+            if (lastAssignedVipMap[cleanUserKey] && (nowCheck - lastAssignedVipMap[cleanUserKey] < 3000)) {
+                showToast("⚠️ ទើបតែផ្ដល់ VIP ឱ្យគណនីនេះមិញ! សូមរង់ចាំ ៣ វិនាទី", true);
+                return;
+            }
+
             const amount = document.getElementById('vipAmountValue').value;
             const unit = document.getElementById('vipTimeUnit').value;
+            const mode = document.getElementById('vipAssignMode')?.value || 'add';
             const { durationMs, label: unitLabel } = convertDurationToMsAndLabel(amount, unit);
 
-            const cleanUserKey = tgUser.replace(/[^a-zA-Z0-9_]/g, '');
-            const now = Date.now();
-            const existingUser = window.dbUsersList && window.dbUsersList[cleanUserKey];
-            const existingExpiry = existingUser && Number(existingUser.vipExpiry) > now ? Number(existingUser.vipExpiry) : now;
-            const expiryTime = existingExpiry + durationMs;
-
-            setFormSubmitting(form, true, '⏳ កំពុងផ្ដល់ VIP...');
+            isAssigningVip = true;
+            setFormSubmitting(form, true, '⏳ កំពុងពិនិត្យ & ផ្ដល់ VIP...');
             try {
+                // ទាញទិន្នន័យចុងក្រោយផ្ទាល់ពី Firebase ដើម្បីធានាគណនាថ្ងៃត្រូវ ១០០%
+                let freshUser = window.dbUsersList && window.dbUsersList[cleanUserKey];
+                try {
+                    const snap = await get(ref(db, 'users/' + cleanUserKey));
+                    if (snap.exists()) freshUser = snap.val();
+                } catch (_) {}
+
+                const now = Date.now();
+                const oldExpiry = freshUser && Number(freshUser.vipExpiry) > now ? Number(freshUser.vipExpiry) : 0;
+                const hasOldVip = oldExpiry > now;
+
+                if (hasOldVip && mode === 'add') {
+                    const previewNewExpiry = oldExpiry + durationMs;
+                    const ok = confirm(
+                        `⚠️ អតិថិជន ${tgUser} មាន VIP ចាស់នៅសល់ ${formatTimeRemaining(oldExpiry)} ស្រាប់!\n\n` +
+                        `• បូកបន្ថែម៖ ${unitLabel}\n` +
+                        `• សរុបថ្មី៖ ${formatTimeRemaining(previewNewExpiry)}\n` +
+                        `• ថ្ងៃផុតកំណត់៖ ${formatScheduledLabel(previewNewExpiry)}\n\n` +
+                        `ចុច OK ដើម្បីបូកបន្ថែម (ឬ Cancel ដើម្បីប្ដូរទៅ "កំណត់ថ្មីចាប់ពីឥឡូវ")`
+                    );
+                    if (!ok) return;
+                }
+
+                const expiryTime = (mode === 'reset' || !hasOldVip) ? (now + durationMs) : (oldExpiry + durationMs);
+                const formattedExpiry = formatScheduledLabel(expiryTime);
+                const totalRemainingStr = formatTimeRemaining(expiryTime);
+
                 await update(ref(db, 'users/' + cleanUserKey), {
                     username: tgUser,
                     vipExpiry: expiryTime,
                     notifiedExpired: false
                 });
 
+                lastAssignedVipMap[cleanUserKey] = Date.now();
+
                 if (!window.dbUsersList) window.dbUsersList = {};
                 window.dbUsersList[cleanUserKey] = {
-                    ...(window.dbUsersList[cleanUserKey] || {}),
+                    ...(freshUser || window.dbUsersList[cleanUserKey] || {}),
                     username: tgUser,
                     vipExpiry: expiryTime,
                     notifiedExpired: false
@@ -4313,15 +4404,26 @@
                 localStorage.setItem('dekmerl_vip_users', JSON.stringify(vipUsers));
 
                 const adminName = window.currentUserTgObj ? window.currentUserTgObj.username : '@RIENML1';
-                sendVipTelegramAlert(`💎 **ដំណឹងបញ្ជាក់ការផ្ដល់សិទ្ធិ VIP!**\n\n👤 អតិថិជន: ${tgUser}\n⏳ រយៈពេល: ${unitLabel}\n👑 អ្នកគ្រប់គ្រងអនុម័ត: ${adminName}\n📅 ថ្ងៃផុតកំណត់: ${new Date(expiryTime).toLocaleString()}\n🌐 វេបសាយ: DekMerl-ដេកមើល`).catch(() => {});
+                sendVipTelegramAlert(
+                    `💎 **ដំណឹងបញ្ជាក់ការផ្ដល់សិទ្ធិ VIP!**\n\n` +
+                    `👤 អតិថិជន: ${tgUser}\n` +
+                    `⏳ រយៈពេល: ${unitLabel}${mode === 'reset' ? ' (កំណត់ថ្មី)' : ''}\n` +
+                    `📊 សរុបនៅសល់: ${totalRemainingStr}\n` +
+                    `👑 អ្នកគ្រប់គ្រងអនុម័ត: ${adminName}\n` +
+                    `📅 ថ្ងៃផុតកំណត់: ${formattedExpiry}\n` +
+                    `🌐 វេបសាយ: DekMerl-ដេកមើល`
+                ).catch(() => {});
 
                 document.getElementById('targetTgUser').value = "";
+                const box = document.getElementById('vipAssignPreviewBox');
+                if (box) box.classList.add('hidden');
                 renderVipUserList(false);
                 renderTelegramLoginWidget();
-                showToast(`✅ បានផ្ដល់ VIP ជូន ${tgUser} (${unitLabel}) ជោគជ័យ!`);
+                showToast(`✅ ផ្ដល់ VIP ជូន ${tgUser} (${unitLabel} | ផុត ${formattedExpiry}) ជោគជ័យ!`);
             } catch (err) {
                 showToast("កំហុស៖ " + err.message, true);
             } finally {
+                isAssigningVip = false;
                 setFormSubmitting(form, false);
             }
         }
